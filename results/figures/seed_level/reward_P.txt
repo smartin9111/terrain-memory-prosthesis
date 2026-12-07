@@ -1,0 +1,7 @@
+mean reward per step, random terrain 6 cm, last checkpoint, unit = training seed, reference = 'C1 P2'
+
+group                         n     mean      SD      min      max      diff              95% CI       p
+C1 P2                         8      0.3     0.0      0.3      0.3
+C2 P2                         8      0.3     0.0      0.3      0.3      -0.0  [   -0.0,   -0.0]   0.005
+
+SD = standard deviation over training seeds; CI = bootstrap over seeds (too narrow with few seeds); p = permutation test, uncorrected for the number of groups compared (multiply by that number for a rough Bonferroni bound).

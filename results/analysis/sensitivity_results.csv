@@ -1,0 +1,14 @@
+analysis,effect,p
+"steps 6cm, all 6 cells",33.04,0.012
+"steps 6cm, P1 only (3 cells)",55.515,0.0107
+"steps 6cm, P2 only (3 cells)",10.565,0.4433
+"steps 6cm, level N0 (P1+P2)",24.458,0.5423
+"steps 6cm, level N1 (P1+P2)",27.987,0.1809
+"steps 6cm, level N2 (P1+P2)",46.674,0.0032
+fall rate 6cm (negative = fewer falls with memory),-0.059,0.0041
+steps 4cm,14.921,0.0861
+steps 8cm,16.536,0.0923
+steps sinusoidal 4cm,-3.515,0.8656
+steps flat,-7.044,0.1176
+"steps 6cm, dropping the lowest N0/P1/C1 seed",24.905,0.0246
+"steps 6cm, seeds 0-3 only (balanced)",39.399,0.0047

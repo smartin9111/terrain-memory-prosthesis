@@ -1,0 +1,10 @@
+mean steps survived (of 1000), random terrain 6 cm, last checkpoint, unit = training seed, reference = 'clean (0)'
+
+group                         n     mean      SD      min      max      diff              95% CI       p
+clean (0)                     4    670.3    20.3    641.2    688.4
+noise only                    4    647.0    81.8    547.3    745.0     -23.3  [  -93.6,  +46.8]   0.629
+delay only                    4    561.2    39.0    532.3    616.1    -109.0  [ -142.3,  -68.4]   0.029
+dropout only                  4    668.7    35.5    638.5    711.9      -1.6  [  -34.1,  +35.1]   0.886
+all three (Q)                 8    461.3    33.0    420.5    513.5    -208.9  [ -235.1, -180.4]   0.002
+
+SD = standard deviation over training seeds; CI = bootstrap over seeds (too narrow with few seeds); p = permutation test, uncorrected for the number of groups compared (multiply by that number for a rough Bonferroni bound).

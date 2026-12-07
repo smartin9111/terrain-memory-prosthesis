@@ -1,0 +1,166 @@
+#!/usr/bin/env python
+"""Final report figures, drawn from the evaluation tables in results/ (nothing is typed in by hand except results/analysis/learning_curve_points.csv).
+
+    python scripts/make_report_figures.py [--results results] [--out results/figures/final]
+
+fig_memory_effect  steps survived by sensor level N0/N1/N2 x preview x controller: bars = mean over training seeds, bar whiskers = SD, dots = single seeds
+fig_range_factors  (a) preview range (b) one sensor imperfection at a time; dots = single seeds
+fig_learning       training reward at 25/50/75/100 % of the 10 M steps (points from results/analysis/learning_curve_points.csv)
+fig_forest         pooled effects (results/analysis/factorial_results.csv, run scripts/pooled_analysis.py first) and the robustness checks
+Value of one run = mean steps survived on random 6 cm terrain at the last checkpoint (same definition as scripts/pooled_analysis.py).
+"""
+import argparse
+import os
+import sys
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from matplotlib.patches import Patch
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pooled_analysis import CTRL, load_tree, seed_values  # noqa: E402
+
+plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False, "axes.grid": True, "grid.alpha": .25,
+                     "font.size": 7, "axes.titlesize": 7.5, "legend.fontsize": 6.5, "font.family": "serif"})
+BLUE, ORANGE = "#0072B2", "#D55E00"
+RNG = np.random.default_rng(3)
+
+
+def dots(ax, x, vals, color, w=.05):
+    ax.scatter(x + RNG.uniform(-w, w, len(vals)), vals, s=5, color=color, edgecolor="black", lw=.3, zorder=4)
+
+
+def fig_memory(main, out):
+    g = seed_values(main)
+    fig, ax = plt.subplots(figsize=(3.45, 2.6))
+    w = .2
+    for i, L in enumerate(["N0", "N1", "N2"]):
+        for j, (p, c) in enumerate([("P1", "C1"), ("P1", "C2"), ("P2", "C1"), ("P2", "C2")]):
+            v = g[(g.lvl == L) & (g.cond == p) & (g.ctrl == c)].v.values
+            x = i + (j - 1.5) * w
+            col, c2 = (BLUE if p == "P1" else ORANGE), c == "C2"
+            ax.bar(x, v.mean(), w * .92, color=col, alpha=.85 if c2 else .4, hatch="//" if c2 else "", edgecolor="white", lw=.4)
+            ax.errorbar(x, v.mean(), v.std(ddof=1), color="black", capsize=1.8, lw=.7)
+            dots(ax, x, v, col)
+            ax.text(x, 8, str(len(v)), ha="center", fontsize=5.5, color="white" if c2 else "black")
+    ax.set_xticks(range(3))
+    ax.set_xticklabels(["N0 (clean)", "N1", "N2"])
+    ax.set_ylabel("steps survived (of 1000)")
+    ax.set_ylim(0, 850)
+    ax.legend(handles=[Patch(color=BLUE, alpha=.4, label="C1, no preview"), Patch(color=BLUE, alpha=.85, hatch="//", label="C2, no preview"),
+                       Patch(color=ORANGE, alpha=.4, label="C1, preview"), Patch(color=ORANGE, alpha=.85, hatch="//", label="C2, preview")],
+              frameon=False, ncol=2, loc="upper right", columnspacing=.8, handlelength=1.2)
+    fig.tight_layout(pad=.4)
+    fig.savefig(os.path.join(out, "fig_memory_effect.png"), dpi=300)
+    plt.close(fig)
+
+
+def fig_range_factors(main, exp, out):
+    gm, ge = seed_values(main), seed_values(exp)
+    fig, axs = plt.subplots(1, 2, figsize=(7.1, 2.4), gridspec_kw={"width_ratios": [1, 1.15]})
+    ax = axs[0]
+    labels = ["none", "0.2", "0.4", "0.6", "0.8", "1.0"]
+    for c, ls, mk, off in (("C1", "-", "o", -.06), ("C2", "--", "s", .06)):
+        groups = [gm[(gm.lvl == "N1") & (gm.cond == "P1") & (gm.ctrl == c)].v.values]
+        groups += [ge[(ge.grp == f"hz{k}_{'mlp' if c == 'C1' else 'gru'}")].v.values for k in (1, 2, 3, 4)]
+        groups += [gm[(gm.lvl == "N1") & (gm.cond == "P2") & (gm.ctrl == c)].v.values]
+        m = [v.mean() for v in groups]
+        sd = [v.std(ddof=1) for v in groups]
+        ax.errorbar(np.arange(6) + off, m, sd, color=ORANGE, ls=ls, marker=mk, ms=3.5, capsize=2, lw=1, label=c, mfc="white" if c == "C2" else ORANGE, zorder=3)
+        for k, v in enumerate(groups):
+            ax.scatter(k + off + RNG.uniform(-.03, .03, len(v)), v, s=4, color=ORANGE, alpha=.45, zorder=2, lw=0)
+    ax.set_xticks(range(6))
+    ax.set_xticklabels(labels)
+    ax.set_xlabel("preview range [m] (points up to this distance)")
+    ax.set_ylabel("steps survived (of 1000)")
+    ax.set_title("(a) Preview range, noise level N1", loc="left")
+    ax.legend(frameon=False, loc="lower right")
+    ax = axs[1]
+    cond = ["clean", "noise only", "delay only", "dropout only", "all three (N2)"]
+    tags = [None, "fN", "fD", "fR", None]
+    w = .36
+    for k, (c, hat) in enumerate((("C1", ""), ("C2", "//"))):
+        for i, t in enumerate(tags):
+            if t is None:
+                lv = "N0" if i == 0 else "N2"
+                v = gm[(gm.lvl == lv) & (gm.cond == "P2") & (gm.ctrl == c)].v.values
+            else:
+                v = ge[ge.grp == f"{t}_{'mlp' if c == 'C1' else 'gru'}"].v.values
+            x = i + (k - .5) * w
+            ax.bar(x, v.mean(), w * .94, color=ORANGE, alpha=.4 if k == 0 else .85, hatch=hat, edgecolor="white", lw=.4, label=c if i == 0 else None)
+            ax.errorbar(x, v.mean(), v.std(ddof=1), fmt="none", color="black", capsize=2, lw=.7)
+            dots(ax, x, v, ORANGE, w=.07)
+    ax.set_xticks(range(5))
+    ax.set_xticklabels(cond, fontsize=6.3)
+    ax.set_ylabel("steps survived (of 1000)")
+    ax.set_ylim(0, 860)
+    ax.set_title("(b) One sensor imperfection at a time, with preview", loc="left")
+    ax.legend(frameon=False, loc="upper right", ncol=2)
+    fig.tight_layout(pad=.4)
+    fig.savefig(os.path.join(out, "fig_range_factors.png"), dpi=300)
+    plt.close(fig)
+
+
+def fig_learning(points, out):
+    fig, axs = plt.subplots(1, 2, figsize=(7.1, 2.2))
+    xs = [2.5, 5, 7.5, 10]
+    for ax, (lvl, d) in zip(axs, points.groupby("level")):
+        for k, (g, dd) in enumerate(d.groupby("group", sort=False)):
+            dd = dd.sort_values("steps_m")
+            col, c2 = (BLUE if "P1" in g else ORANGE), "C2" in g
+            ax.errorbar(np.array(xs) + (k - 1.5) * .12, dd.mean_reward, dd.sd, color=col, ls="--" if c2 else "-", marker="s" if c2 else "o", ms=3.2, capsize=1.8, lw=1,
+                        mfc="white" if c2 else col, label=g)
+        ax.set_xticks(xs)
+        ax.set_xticklabels(["2.5", "5", "7.5", "10"])
+        ax.set_xlabel("training steps [millions]")
+        ax.set_ylabel("training reward per episode")
+        ax.set_title(f"({'a' if lvl == 'N1' else 'b'}) Noise level {lvl}", loc="left")
+    axs[0].legend(frameon=False, loc="lower right", ncol=2, columnspacing=.8)
+    fig.tight_layout(pad=.4)
+    fig.savefig(os.path.join(out, "fig_learning.png"), dpi=300)
+    plt.close(fig)
+
+
+def fig_forest(res, out):
+    fa = pd.read_csv(os.path.join(res, "analysis", "factorial_results.csv"))
+    fig, ax = plt.subplots(figsize=(3.45, 1.9))
+    rows = [(r.test.replace(", all 6 cells", ""), r.effect, r.ci_lo, r.ci_hi, r.p_holm) for r in fa.itertuples()]
+    ys = np.arange(len(rows))[::-1]
+    for y, (name, e, lo, hi, ph) in zip(ys, rows):
+        col = ORANGE if name.startswith("preview") else BLUE
+        ax.plot([lo, hi], [y, y], color=col, lw=1.2)
+        ax.plot(e, y, "o", color=col, ms=3.5)
+        ax.text(hi + 4, y, f"{ph:.2g}" if ph >= 1e-4 else "<1e-4", va="center", fontsize=5.8)
+    ax.axvline(0, color="black", lw=.7)
+    ax.set_yticks(ys)
+    ax.set_yticklabels([r[0].replace(" (N2 minus N0)", " (N2$-$N0)").replace(" (P2 minus P1)", " (P2$-$P1)") for r in rows], fontsize=6)
+    ax.set_xlabel("effect, steps (95 % CI); label = Holm $p$")
+    ax.set_xlim(-130, 190)
+    fig.tight_layout(pad=.4)
+    fig.savefig(os.path.join(out, "fig_forest.png"), dpi=300)
+    plt.close(fig)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    ap.add_argument("--results", default=os.path.join(root, "results"))
+    ap.add_argument("--out", default=None)
+    a = ap.parse_args()
+    out = a.out or os.path.join(a.results, "figures", "final")
+    os.makedirs(out, exist_ok=True)
+    main_d = load_tree(os.path.join(a.results, "stage2_eval", "eval_noise_r", "*", "stage2_eval.csv"))
+    exp_d = load_tree(os.path.join(a.results, "stage2_eval", "eval_exp", "*", "stage2_eval.csv"))
+    fig_memory(main_d, out)
+    fig_range_factors(main_d, exp_d, out)
+    fig_learning(pd.read_csv(os.path.join(a.results, "analysis", "learning_curve_points.csv")), out)
+    if os.path.exists(os.path.join(a.results, "analysis", "factorial_results.csv")):
+        fig_forest(a.results, out)
+    print("figures written to", out)
+
+
+if __name__ == "__main__":
+    main()

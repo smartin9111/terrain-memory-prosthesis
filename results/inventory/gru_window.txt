@@ -1,0 +1,8 @@
+C2, P2, sensor level P: steps survived (random terrain 6 cm, last checkpoint), mean +- SD over seeds
+
+window length K                 8  mean   633.9  SD   48.5  n=4  (hidden 32)
+window length K                16  mean   625.4  SD   70.8  n=8  (hidden 32)
+window length K                32  mean   635.0  SD   29.6  n=4  (hidden 32)
+GRU hidden size                16  mean   694.9  SD   62.9  n=4  (K = 16)
+GRU hidden size                32  mean   625.4  SD   70.8  n=8  (K = 16)
+GRU hidden size                64  mean   667.2  SD  100.5  n=4  (K = 16)

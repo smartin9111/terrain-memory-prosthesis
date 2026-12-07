@@ -69,7 +69,7 @@ The two axes of the 2x2 design live in separate packages and meet only through t
 ```
 src/terrain_memory_prosthesis/
   common/        shared contract: obs_layout.py (sizes), interfaces.py (PerceptionModel), session_config.py (who sees which obs)
-  perception/    PERCEPTION AXIS  registry.py, none.py (P1), clean_preview.py (P2; ray-cast heights 0.2-1.0 m ahead), future: noise/dropout/delay/encodings
+  perception/    PERCEPTION AXIS  registry.py, none.py (P1), clean_preview.py (P2; ray-cast heights 0.2-1.0 m ahead; `--preview-distances` / MYO_PREVIEW_ZERO for the range ablation)
   controllers/   CONTROLLER AXIS  registry.py, mlp.py (C1), gru.py + gru_module.py (C2), warm_start.py, freeze.py (frozen human)
   environment/   MyoAssist glue (myoassist.py), terrain.py / episode_terrain.py, osl_physics.py (Stage-1 physics), preview_env.py (Stage-2 env), history.py (C2 observation window)
   training/      stage2.py - the only place that assembles perception + controller + PPO
@@ -85,7 +85,7 @@ scripts/
   check_*.py, inspect_*.py, view_prosthesis.py   sanity / inspection tools
 configs/experiments/             p1c1.yaml ... p2c2.yaml (design), p1c1_myoassist.json, stage1_flat_final.json (+ history/)
 tests/                           unit tests incl. test_import_boundaries.py (guards the split)
-results/                         experiment outputs (git-ignored, except results/stage1/ = Stage-1 gate results, no checkpoints/videos)
+results/                         final evaluation tables, analysis outputs and figures of the report (see results/README.md); raw run folders, checkpoints and videos are git-ignored
 docs/                            architecture.md, stage2.md, controllers.md, stage1_findings.md, design_decisions.md, ucloud.md, colleague_tasks.md
 ```
 
@@ -94,7 +94,7 @@ docs/                            architecture.md, stage2.md, controllers.md, sta
 One person per axis; shared packages need both reviews (`.github/CODEOWNERS`). Work on `feature/controller-*` / `feature/perception-*` branches.
 
 ### Perception (`perception/`)
-- P1 (nothing) and P2 (terrain preview); noise / dropout / delay, encoded preview, preview-distance ablation, terrain families
+- P1 (nothing) and P2 (terrain preview); preview-distance ablation, terrain families; sensor noise / delay / dropout (`common/sensor_effects.py`)
 - Rule: perception carries no hidden memory; dropout = zeros + validity bit; same delay for both controllers
 
 ### Control (`controllers/`)

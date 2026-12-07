@@ -8,6 +8,7 @@
 #          (reference points that already exist: no preview = P1 at level P, five points up to 1.0 m = P2 at level P.)   32 runs
 # factors  noise / delay / dropout ONE AT A TIME at the size of level Q, P2, C1 and C2, seeds 0-3 (Q itself = the three together).   24 runs
 # gru      GRU window length K and hidden size, level P, P2, C2 only, seeds 0-3 (reference K=16, hidden 32 = the existing runs).   16 runs
+# dropout  the dropout-alone cell (tag fR, P2, C1 and C2) for new seeds, e.g. SEEDS="4 5 6 7": replication of the largest single-factor memory effect.   8 runs per 4 seeds
 # gruk     a wider window range: K = 4 (0.13 s) and K = 64 (2.1 s), hidden 32, level P, P2, C2 only, seeds 0-3.   8 runs (K = 64 is the slowest run of all)
 # Replication seeds are NOT here: LEVELS="P Q" CONDS="P2" SEEDS="4 5 6 7" PAR=16 bash scripts/ucloud/noise_grid.sh   (same tags as the first grid)
 #
@@ -77,6 +78,8 @@ for s in $SEEDS; do
           set -- $v
           echo "g$1_$2 P P2 gru $s --history=$1@--gru-hidden=$2" >> "$JOBS"
         done ;;
+      dropout)
+        for c in mlp gru; do echo "fR FR P2 $c $s -" >> "$JOBS"; done ;;
       gruk)
         for v in "4 32" "64 32"; do
           set -- $v

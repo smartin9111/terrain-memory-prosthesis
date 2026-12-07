@@ -39,6 +39,10 @@ class ProprioceptiveSensorModel:
         dropout_probability: Independent per-channel probability of a dropout on
             each step. A scalar applies to every channel; a sequence must have
             ``size`` entries.
+        hold: '' (default, the model of the study: a dropped value is 0 and its validity bit is 0), 'flag' (a dropped value is
+            replaced by the last valid value of the channel, the validity bit still says 0) or 'hidden' (same, but the validity
+            bit says 1, i.e. the fault is hidden). Only for evaluating a trained controller against a hold-the-last-value
+            repair; training never uses it.
 
     Invalid configuration and non-finite input values raise ``ValueError`` rather
     than silently contaminating the controller input.
@@ -46,7 +50,11 @@ class ProprioceptiveSensorModel:
 
     def __init__(self, size: int, noise_std: float | tuple | list | np.ndarray = 0.0,
                  delay_steps: int = 0,
-                 dropout_probability: float | tuple | list | np.ndarray = 0.0):
+                 dropout_probability: float | tuple | list | np.ndarray = 0.0,
+                 hold: str = ""):
+        if hold not in ("", "flag", "hidden"):
+            raise ValueError("hold must be '', 'flag' or 'hidden'")
+        self.hold = hold  # TEST-TIME baseline only (never used in training): replace a dropped value by the channel's last valid one
         self._size = int(size)
         if self._size <= 0:
             raise ValueError("size must be positive")
@@ -87,6 +95,7 @@ class ProprioceptiveSensorModel:
         # Missing startup history is explicitly invalid, never mistaken for a true zero.
         self._history: deque[np.ndarray] = deque(maxlen=self.delay_steps + 1)
         self._history_valid: deque[bool] = deque(maxlen=self.delay_steps + 1)
+        self._last_valid = np.zeros(self._size, dtype=np.float64)  # last valid value per channel (hold mode only)
 
     def observe(self, clean_values) -> SensorSample:
         """Return the noisy/delayed/dropout-corrupted measurement and validity mask."""
@@ -110,6 +119,11 @@ class ProprioceptiveSensorModel:
         keep = self._rng.random(self._size) >= self.dropout_probability
         validity = keep.astype(np.float64) if startup_valid else np.zeros(self._size, dtype=np.float64)
         values = np.where(keep & startup_valid, delayed, 0.0)
+        if self.hold:
+            self._last_valid = np.where(keep & startup_valid, delayed, self._last_valid)
+            values = self._last_valid.copy()
+            if self.hold == "hidden" and startup_valid:
+                validity = np.ones(self._size, dtype=np.float64)
         return SensorSample(values=values, validity=validity)
 
     def observe_vector(self, clean_values) -> np.ndarray:

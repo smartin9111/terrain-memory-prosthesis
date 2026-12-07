@@ -1,0 +1,13 @@
+claim,nA,nB,margin,diff,ci90_lo,ci90_hi,p_tost
+window K=8 (vs K=16),4,8,50,8.5,-55.8,72.7,0.133
+window K=8 (vs K=16),4,8,75,8.5,-55.8,72.7,0.045
+window K=32 (vs K=16),4,8,50,9.6,-43.1,62.3,0.097
+window K=32 (vs K=16),4,8,75,9.6,-43.1,62.3,0.024
+hidden 16 (vs 32),4,8,50,69.5,-6.9,145.9,0.679
+hidden 16 (vs 32),4,8,75,69.5,-6.9,145.9,0.448
+hidden 64 (vs 32),4,8,50,41.8,-73.9,157.4,0.445
+hidden 64 (vs 32),4,8,75,41.8,-73.9,157.4,0.291
+"memory, clean sensors, preview",4,4,50,-30.3,-72.1,11.6,0.192
+"memory, clean sensors, preview",4,4,75,-30.3,-72.1,11.6,0.042
+"memory, mild imperfection, preview",8,8,50,11.9,-39.2,62.9,0.103
+"memory, mild imperfection, preview",8,8,75,11.9,-39.2,62.9,0.024

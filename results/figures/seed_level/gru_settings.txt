@@ -1,0 +1,10 @@
+mean steps survived (of 1000), random terrain 6 cm, last checkpoint, unit = training seed, reference = 'K16 h32'
+
+group                         n     mean      SD      min      max      diff              95% CI       p
+K16 h32                       8    625.4    70.8    519.6    725.6
+K8                            4    633.9    48.6    564.8    678.5      +8.5  [  -53.8,  +67.8]   0.853
+K32                           4    635.0    29.6    607.0    664.7      +9.6  [  -41.6,  +60.4]   0.790
+h16                           4    694.9    62.9    631.0    752.6     +69.5  [   +0.3, +139.0]   0.125
+h64                           4    667.2   100.5    600.9    813.4     +41.8  [  -43.9, +149.1]   0.428
+
+SD = standard deviation over training seeds; CI = bootstrap over seeds (too narrow with few seeds); p = permutation test, uncorrected for the number of groups compared (multiply by that number for a rough Bonferroni bound).

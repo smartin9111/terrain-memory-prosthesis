@@ -78,6 +78,7 @@ def _make_env_class():
                 noise_std=env_parameter("MYO_SENSOR_NOISE_STD", 0.0),
                 delay_steps=int(os.environ.get("MYO_SENSOR_DELAY_STEPS", "0")),
                 dropout_probability=env_parameter("MYO_SENSOR_DROPOUT_PROBABILITY", 0.0),
+                hold=os.environ.get("MYO_HOLD_LAST", "").strip(),  # test-time baseline (not MYO_SENSOR_*: apply_run_env clears those), see common/sensor_effects.py
             )
             super()._setup(**kwargs)
             n_hist = int(os.environ.get(HISTORY_ENV_VAR, "0") or 0)

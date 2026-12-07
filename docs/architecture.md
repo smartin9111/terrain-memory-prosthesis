@@ -15,7 +15,7 @@ The 2x2 design has two axes. Each axis lives in its own package and is chosen **
 | Package | Owner | Contains | May import |
 |---|---|---|---|
 | `common/` | both (CODEOWNERS: both) | `obs_layout.py` (sizes), `interfaces.py` (`PerceptionModel`), `session_config.py` (who sees which obs) | nothing internal |
-| `perception/` | perception axis | `registry.py`, `none.py` (P1), `clean_preview.py` (P2), future: noise / dropout / delay / encodings | `common` |
+| `perception/` | perception axis | `registry.py`, `none.py` (P1), `clean_preview.py` (P2), sensor noise / delay / dropout act on the proprioceptive channels in `common/sensor_effects.py` | `common` |
 | `controllers/` | controller axis | `registry.py`, `mlp.py` (C1), `gru.py` + `gru_module.py` (C2), `warm_start.py`, `freeze.py` | `common` |
 | `environment/` | shared | MyoAssist glue, terrain, OSL physics, `preview_env.py`, `history.py` (C2 observation window) | `common`, `perception` |
 | `evaluation/` | shared (owner open) | rollouts, perturbations, reporting | `common`, `environment` |

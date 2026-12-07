@@ -1,0 +1,55 @@
+{('N0', 'P1', 'C1'): 4, ('N0', 'P1', 'C2'): 4, ('N0', 'P2', 'C1'): 4, ('N0', 'P2', 'C2'): 4, ('N1', 'P1', 'C1'): 4, ('N1', 'P1', 'C2'): 4, ('N1', 'P2', 'C1'): 8, ('N1', 'P2', 'C2'): 8, ('N2', 'P1', 'C1'): 4, ('N2', 'P1', 'C2'): 4, ('N2', 'P2', 'C1'): 8, ('N2', 'P2', 'C2'): 8}
+ family                           test  effect  ci_lo  ci_hi      p  p_holm
+ memory            memory, all 6 cells    33.0   12.2   55.5 0.0125  0.0374
+ memory   memory x noise (N2 minus N0)    22.2  -37.5   75.3 0.5934  0.5934
+ memory memory x preview (P2 minus P1)   -45.0  -90.1   -0.9 0.1068  0.2137
+preview           preview, all 6 cells   111.1   89.6  134.1 0.0000  0.0000
+preview  preview x noise (N2 minus N0)   -39.3  -99.7   16.1 0.4443  0.4443
+                                          analysis  effect      p
+                            steps 6cm, all 6 cells  33.040 0.0120
+                      steps 6cm, P1 only (3 cells)  55.515 0.0107
+                      steps 6cm, P2 only (3 cells)  10.565 0.4433
+                       steps 6cm, level N0 (P1+P2)  24.458 0.5423
+                       steps 6cm, level N1 (P1+P2)  27.987 0.1809
+                       steps 6cm, level N2 (P1+P2)  46.674 0.0032
+fall rate 6cm (negative = fewer falls with memory)  -0.059 0.0041
+                                         steps 4cm  14.921 0.0861
+                                         steps 8cm  16.536 0.0923
+                              steps sinusoidal 4cm  -3.515 0.8656
+                                        steps flat  -7.044 0.1176
+      steps 6cm, dropping the lowest N0/P1/C1 seed  24.905 0.0246
+              steps 6cm, seeds 0-3 only (balanced)  39.399 0.0047 
+  ckpt_steps  effect      p
+      16384    -5.6 0.3651
+    1490944    21.3 0.1015
+    2801664    34.1 0.0127
+    4276224    35.4 0.0205
+    5750784    43.9 0.0020
+    7225344    36.0 0.0064
+    8536064    48.2 0.0003
+   10010624    32.1 0.0143
+                             claim  nA  nB  margin  diff  ci90_lo  ci90_hi  p_tost
+              window K=8 (vs K=16)   4   8      50   8.5    -55.8     72.7   0.133
+              window K=8 (vs K=16)   4   8      75   8.5    -55.8     72.7   0.045
+             window K=32 (vs K=16)   4   8      50   9.6    -43.1     62.3   0.097
+             window K=32 (vs K=16)   4   8      75   9.6    -43.1     62.3   0.024
+                 hidden 16 (vs 32)   4   8      50  69.5     -6.9    145.9   0.679
+                 hidden 16 (vs 32)   4   8      75  69.5     -6.9    145.9   0.448
+                 hidden 64 (vs 32)   4   8      50  41.8    -73.9    157.4   0.445
+                 hidden 64 (vs 32)   4   8      75  41.8    -73.9    157.4   0.291
+    memory, clean sensors, preview   4   4      50 -30.3    -72.1     11.6   0.192
+    memory, clean sensors, preview   4   4      75 -30.3    -72.1     11.6   0.042
+memory, mild imperfection, preview   8   8      50  11.9    -39.2     62.9   0.103
+memory, mild imperfection, preview   8   8      75  11.9    -39.2     62.9   0.024
+terrain maps per policy: 3
+variance of one terrain map (run x map interaction + 20 episodes): 6590 (SD 81 steps)
+training-seed variance, mean over 12 cells (raw, can be negative): 188 (SD 14 steps); in a few cells it is clearly positive
+pooled within-cell SD of a policy's mean (observed): 48.8
+share of the variance of a policy's mean that is evaluation noise at k=3: 92%
+SD of a policy's mean with k maps (model): k=3: 48.8, k=10: 29.1, k=20: 22.8, k=40: 18.8
+
+smallest detectable difference (80% power, alpha 0.05 two-sided), observed SD vs SD with 20 maps:
+   4 seeds per group:   116 steps (observed)      54 steps (20 maps)
+   8 seeds per group:    74 steps (observed)      34 steps (20 maps)
+  16 seeds per group:    50 steps (observed)      23 steps (20 maps)
+  32 seeds per group:    35 steps (observed)      16 steps (20 maps)

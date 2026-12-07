@@ -81,3 +81,26 @@ def test_reset_clears_delay_history_and_reseeds_rng():
     assert np.array_equal(first_a.values, first_b.values)
     assert np.array_equal(next_a.values, next_b.values)
     assert np.array_equal(first_a.validity, [0.0])
+
+
+def test_hold_replaces_a_dropped_value_by_the_last_valid_one():
+    for mode, bit in (("flag", 0.0), ("hidden", 1.0)):
+        sensor = ProprioceptiveSensorModel(2, dropout_probability=0.0, hold=mode)
+        sensor.reset(seed=0)
+        sensor.observe([1.0, 2.0])
+        sensor.dropout_probability = np.ones(2)  # every sample is dropped from now on
+        s = sensor.observe([5.0, 6.0])
+        assert np.array_equal(s.values, [1.0, 2.0])  # the last valid value, not 0
+        assert np.array_equal(s.validity, [bit, bit])
+
+
+def test_hold_off_is_the_default_and_keeps_zeros():
+    sensor = ProprioceptiveSensorModel(2, dropout_probability=1.0)
+    sensor.reset(seed=0)
+    s = sensor.observe([5.0, 6.0])
+    assert np.array_equal(s.values, [0.0, 0.0]) and np.array_equal(s.validity, [0.0, 0.0])
+
+
+def test_hold_rejects_unknown_mode():
+    with pytest.raises(ValueError):
+        ProprioceptiveSensorModel(2, hold="bogus")
