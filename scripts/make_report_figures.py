@@ -6,6 +6,7 @@
 fig_memory_effect  steps survived by sensor level N0/N1/N2 x preview x controller: bars = mean over training seeds, bar whiskers = SD, dots = single seeds
 fig_range_factors  (a) preview range (b) one sensor imperfection at a time; dots = single seeds
 fig_learning       training reward at 25/50/75/100 % of the 10 M steps (points from results/analysis/learning_curve_points.csv)
+fig_system         rendered frame of the simulation + information flow (frame: results/figures/source/system_frame.png)
 fig_stage1         Stage-1 checks (torque sensitivity, terrain calibration)
 fig_mechanism      hold-last repair and rollout summaries (dots = single policies)
 fig_forest         pooled effects (results/analysis/factorial_results.csv, run scripts/pooled_analysis.py first) and the robustness checks
@@ -229,6 +230,50 @@ def fig_mechanism(res, out):
     plt.close(fig)
 
 
+def fig_system(res, out):
+    """Rendered frame of the simulation (C1 policy, random 6 cm terrain, results/figures/source/system_frame.png) plus the information flow."""
+    from matplotlib.patches import FancyBboxPatch
+    img = plt.imread(os.path.join(res, "figures", "source", "system_frame.png"))
+    fig = plt.figure(figsize=(7.1, 2.75))
+    ax = fig.add_axes([0.0, 0.0, 0.42, 1.0])
+    ax.imshow(img)
+    ax.axis("off")
+    ax.annotate("simulated human\n(18 muscles, frozen policy)", xy=(318, 140), xytext=(375, 60), fontsize=6.3, color="white", arrowprops=dict(arrowstyle="-|>", color="white", lw=.8))
+    ax.annotate("powered ankle\nprosthesis", xy=(252, 360), xytext=(18, 292), fontsize=6.3, color="white", arrowprops=dict(arrowstyle="-|>", color="white", lw=.8))
+    xs = 305 + np.array([.2, .4, .6, .8, 1.0]) * 168
+    ax.plot(xs, [384, 386, 388, 390, 392], "o", ms=3.2, color="#F0E442", mec="black", mew=.4)
+    ax.annotate("terrain preview: 5 heights,\n0.2-1.0 m ahead (schematic)", xy=(xs[2], 384), xytext=(300, 452), fontsize=6.3, color="#F0E442", ha="center", arrowprops=dict(arrowstyle="-|>", color="#F0E442", lw=.8))
+    ax.annotate("", xy=(520, 300), xytext=(430, 300), arrowprops=dict(arrowstyle="-|>", color="white", lw=1))
+    ax.text(475, 285, "walking", fontsize=6.3, color="white", ha="center")
+    ax = fig.add_axes([0.44, 0.02, 0.55, 0.96])
+    ax.set_xlim(0, 10)
+    ax.set_ylim(0, 10)
+    ax.axis("off")
+
+    def box(x, y, w, h, t, fc, fs=6.3):
+        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.12", fc=fc, ec="#333333", lw=.6))
+        ax.text(x + w / 2, y + h / 2, t, ha="center", va="center", fontsize=fs)
+
+    def arr(x0, y0, x1, y1, t=None, dx=0, dy=.2):
+        ax.annotate("", xy=(x1, y1), xytext=(x0, y0), arrowprops=dict(arrowstyle="-|>", color="#333333", lw=.7))
+        if t:
+            ax.text((x0 + x1) / 2 + dx, (y0 + y1) / 2 + dy, t, fontsize=5.6, ha="center", color="#333333")
+
+    box(0.2, 8.0, 3.6, 1.7, "Human policy\n(frozen)\nmuscle excitations", "#e8e8e8")
+    box(0.2, 4.4, 3.6, 2.4, "Prosthesis controller\nC1: MLP\nC2: MLP + GRU (16 frames)", "#fbe3d0")
+    box(0.2, 0.2, 5.0, 2.3, "Observation of the controller\nproprioception: 22 values + validity\n(noise, delay, dropout: N0-N2)\nterrain preview: 5 clean heights (P2)", "#e4efdd")
+    box(6.0, 4.4, 3.8, 2.4, "MuJoCo / MyoAssist\nmusculoskeletal model,\npowered ankle, terrain", "#d8e6f3")
+    box(6.0, 8.0, 3.8, 1.7, "Critic (training only):\nclean state + clean preview", "#ececec")
+    arr(3.8, 8.85, 6.0, 6.8, "excitation", dx=-.7, dy=.7)
+    arr(3.8, 5.6, 6.0, 5.6, "ankle torque", dy=.2)
+    arr(7.9, 6.8, 7.9, 7.95, "state", dx=.55, dy=-.15)
+    ax.plot([7.9, 7.9], [4.4, 1.35], color="#333333", lw=.7)
+    arr(7.9, 1.35, 5.25, 1.35, "sensor data", dx=.1, dy=.25)
+    arr(2.0, 2.55, 2.0, 4.35)
+    fig.savefig(os.path.join(out, "fig_system.png"), dpi=300)
+    plt.close(fig)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -245,6 +290,7 @@ def main():
     if os.path.exists(os.path.join(a.results, "analysis", "factorial_results.csv")):
         fig_forest(a.results, out)
     fig_stage1(a.results, out)
+    fig_system(a.results, out)
     fig_mechanism(a.results, out)
     print("figures written to", out)
 

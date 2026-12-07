@@ -13,7 +13,8 @@ is the **training seed**, and `N0/N1/N2` (report) = sensor levels `0/P/Q` (code,
 | `checkpoint_sweep/` | the main grid evaluated at 8 checkpoints (seeds 0-3), for the convergence analysis | `scripts/eval_stage2.py --ckpts 8` |
 | `gru_ablation/{none,repeat,shuffle,zero}/` | test-time window ablation of the 8 C2/P2 policies at N1 (+ `ablation_*.txt/png`) | `scripts/gru_ablation.py` |
 | `analysis/` | pooled factorial tests, robustness, equivalence tests, noise budget, learning-curve points | `scripts/pooled_analysis.py` (see below) |
-| `figures/final/` | the figures of the report (`fig_stage1`, `fig_memory_effect`, `fig_range_factors`, `fig_mechanism`, `fig_learning`, `fig_forest`) | `scripts/make_report_figures.py` |
+| `figures/final/` | the figures of the report (`fig_system`, `fig_stage1`, `fig_memory_effect`, `fig_range_factors`, `fig_mechanism`, `fig_learning`, `fig_forest`) | `scripts/make_report_figures.py` |
+| `figures/source/` | `system_frame.png`: one rendered frame (C1/P2, random 6 cm) used in `fig_system` | - |
 | `figures/seed_level/` | per-seed figures and tables of every group comparison (`c1_vs_c2_*`, `horizon_*`, `factors_*`, `gru_settings`, `reward_*`, `seed_stats.txt`) | `scripts/compare_groups.py`, `scripts/seed_stats.py`, `scripts/plot_noise.py`, `scripts/summarize_results.py` |
 | `inventory/` | which run belongs to which group (`inventory.csv/md`, `groups.md`) | `scripts/summarize_results.py` |
 | `mechanism/` | test-time hold-last-value repair and rollout logs (see its README) | `scripts/hold_last_eval.py`, `scripts/rollout_log.py`, `scripts/rollout_events.py` |
