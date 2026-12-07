@@ -107,8 +107,28 @@ def ensure_env_registered(env_id: str):
         stiff_limit.register()
 
 
+def apply_run_env(session_or_config: str) -> dict:
+    """If the session is a Stage-2 run, set the environment variables it was trained with - the perception settings (MYO_PERCEPTION,
+    MYO_PREVIEW_*, MYO_SENSOR_*) and the controller settings (C2: MYO_HISTORY, MYO_GRU_HIDDEN) - so that every tool (video, pilots, evaluation)
+    builds the env and the policy the checkpoint expects. Returns what was set ({} for Stage-1 sessions / templates)."""
+    p = resolve(session_or_config)
+    d = p if os.path.isdir(p) else os.path.dirname(p)
+    info = os.path.join(d, "stage2_info.json")
+    if not os.path.isfile(info):
+        return {}
+    with open(info) as f:
+        meta = json.load(f)
+    env = {**(meta.get("perception_env") or {}), **(meta.get("controller_env") or {})}
+    # MYO_SENSOR_*: a run recorded without them (older runs) must not inherit noise / delay / dropout from the caller's shell
+    for k in [k for k in os.environ if k in ("MYO_PERCEPTION", "MYO_HISTORY", "MYO_GRU_HIDDEN") or k.startswith(("MYO_PREVIEW_", "MYO_SENSOR_"))]:
+        del os.environ[k]
+    os.environ.update({k: str(v) for k, v in env.items()})
+    return env
+
+
 def load_config(path: str):
     """Typed MyoAssist session config from a session dir, a session_config.json or a config template."""
+    apply_run_env(path)
     p = session_config_path(path)
     with open(p) as f:
         env_id = json.load(f)["env_params"]["env_id"]
@@ -121,12 +141,25 @@ def load_config(path: str):
     return H.get_session_config_from_path(p, t)
 
 
-def load_model(ckpt: str):
-    """Load a stage-1/2 checkpoint (human + prosthesis actor policy) for inference."""
+def load_model(ckpt: str, env=None):
+    """Load a stage-1/2 checkpoint (human + prosthesis actor policy) for inference.
+
+    A checkpoint of a controller with its own policy class (C2 = "gru") stores that class BY REFERENCE (module + name), so SB3 imports
+    it itself; we only have to set the run's environment variables first (window length, GRU size: stage2_info.json).
+    `env` (optional): attach a training env, needed to CONTINUE training (the rollout buffer is sized from it)."""
     from stable_baselines3 import PPO
     from rl_train.train.policies.rl_agent_exo import HumanExoActorCriticPolicy
 
-    return PPO.load(resolve(ckpt), device="cpu", custom_objects={"policy_class": HumanExoActorCriticPolicy})
+    ckpt = resolve(ckpt)
+    run_dir = os.path.dirname(os.path.dirname(ckpt))  # <run>/trained_models/model_N.zip
+    info = os.path.join(run_dir, "stage2_info.json")
+    if os.path.isfile(info):
+        with open(info) as f:
+            controller = (json.load(f).get("args") or {}).get("controller", "mlp")
+        if controller != "mlp":
+            apply_run_env(run_dir)
+            return PPO.load(ckpt, env=env, device="cpu")
+    return PPO.load(ckpt, env=env, device="cpu", custom_objects={"policy_class": HumanExoActorCriticPolicy})
 
 
 def make_eval_env(cfg, max_steps: int, target_velocity: float | None = None):

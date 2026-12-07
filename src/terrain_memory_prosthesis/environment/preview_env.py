@@ -1,11 +1,16 @@
-"""Stage-2 environment: MyoAssistLegImitationExo with actor-only sensor imperfections and terrain perception.
+"""Stage-2 environment: MyoAssistLegImitationExo (+ OSL physics, no-flight penalty, per-episode terrain) with actor-only sensor
+imperfections and terrain perception:
 
-    obs = [ clean proprioception 40 | corrupted sensor values 40 | validity 40 | perception | privileged preview 5 ]
+    obs = [ clean proprioception 40 | corrupted sensor values 40 | validity 40 | perception | privileged preview 5
+            | history window (only if MYO_HISTORY=K > 0: the last K frames of [sensor values | validity | perception],
+              for the recurrent controller C2) ]
 
-(see common/obs_layout.py). The human actor and critic read the clean observations; only the prosthesis actor reads selected channels
-from the corrupted sensor block and matching validity bits. MYO_SENSOR_NOISE_STD, MYO_SENSOR_DELAY_STEPS, and
-MYO_SENSOR_DROPOUT_PROBABILITY configure the sensor model. The perception model is chosen by MYO_PERCEPTION and its own
-settings (MYO_PREVIEW_DISTANCES, MYO_PREVIEW_SCALE, MYO_PREVIEW_ZERO, ...).
+(see common/obs_layout.py, environment/history.py). The human actor and the critic read the clean observations; only the prosthesis
+actor reads selected channels from the corrupted sensor block and the matching validity bits. MYO_SENSOR_NOISE_STD,
+MYO_SENSOR_DELAY_STEPS and MYO_SENSOR_DROPOUT_PROBABILITY configure the sensor model. The perception model is chosen by the
+environment variable MYO_PERCEPTION (default "clean_preview"; P1 = "none"), so it is inherited by SubprocVecEnv workers;
+model-specific settings are read by the models themselves (MYO_PREVIEW_DISTANCES, MYO_PREVIEW_SCALE, MYO_PREVIEW_ZERO, ...).
+This module only wires: it contains no perception logic.
 
 Registration happens at import time because SB3's SubprocVecEnv workers are fresh processes that only know the ids registered
 there: the script that creates the env must import this module at top level.
@@ -17,7 +22,8 @@ import os
 
 import numpy as np
 
-from terrain_memory_prosthesis.common.obs_layout import N_PRIVILEGED, N_PROPRIO, PERCEPTION_ENV_VAR, PREVIEW_ENV_ID
+from terrain_memory_prosthesis.common.obs_layout import (HISTORY_ENV_VAR, N_PRIVILEGED, N_PROPRIO, PERCEPTION_ENV_VAR, PREVIEW_ENV_ID,
+                                                         ObsLayout)
 from terrain_memory_prosthesis.common.sensor_effects import ProprioceptiveSensorModel
 from terrain_memory_prosthesis.environment.osl_physics import NoFlightPenaltyMixin, apply_osl_physics
 from terrain_memory_prosthesis.environment.terrain import parse_episodic
@@ -49,9 +55,11 @@ def _make_env_class():
     class MyoAssistLegImitationExoPreview(NoFlightPenaltyMixin, MyoAssistLegImitationExo):
         _BASE_OBS_KEYS = list(MyoAssistLegImitationExo.DEFAULT_OBS_KEYS)
         DEFAULT_OBS_KEYS = _BASE_OBS_KEYS + ["proprio_sensor_values", "proprio_sensor_validity", "terrain_percept", "terrain_privileged"]
+        _history = None  # HistoryBuffer once the env is fully set up (stays None while the base class steps during construction)
 
         def _setup(self, **kwargs):
             self._percept, self._priv = build_perception()
+
             def env_parameter(name, default):
                 raw = os.environ.get(name)
                 if raw is None or raw.strip() == "":
@@ -64,6 +72,7 @@ def _make_env_class():
                         return float(raw)
                     except ValueError as exc:
                         raise ValueError(f"{name} must be a scalar or JSON array") from exc
+
             self._sensor = ProprioceptiveSensorModel(
                 size=N_PROPRIO,
                 noise_std=env_parameter("MYO_SENSOR_NOISE_STD", 0.0),
@@ -71,6 +80,16 @@ def _make_env_class():
                 dropout_probability=env_parameter("MYO_SENSOR_DROPOUT_PROBABILITY", 0.0),
             )
             super()._setup(**kwargs)
+            n_hist = int(os.environ.get(HISTORY_ENV_VAR, "0") or 0)
+            if n_hist > 0:  # C2: widen the observation by the window (always the LAST block, see common/obs_layout.py)
+                from gymnasium import spaces
+
+                from terrain_memory_prosthesis.environment.history import HistoryBuffer
+
+                lay = ObsLayout(n_percept=self._percept.size, n_hist=n_hist)
+                self._history = HistoryBuffer(n_hist, lay.frame_width, lay.frame_start)  # the actor's (corrupted) view, not obs[0:40]
+                old = self.observation_space
+                self.observation_space = spaces.Box(-np.inf, np.inf, (old.shape[0] + self._history.size,), dtype=old.dtype)
             m = self.sim.model
             apply_osl_physics(getattr(m, "ptr", m))  # same prosthesis physics as the Stage-1 env (hard limit + motor model, see environment/osl_physics.py)
             # Stage 2 training terrain: new random field at every reset if the terrain name says "episodic_<lo>_<hi>"
@@ -87,7 +106,16 @@ def _make_env_class():
                 self._episode_terrain.resample(self.sim.model)
             self._percept.reset(kwargs.get("seed"))
             self._sensor.reset(kwargs.get("seed"))
-            return super().reset(**kwargs)
+            out = super().reset(**kwargs)
+            if self._history is None:
+                return out
+            obs, *rest = out if isinstance(out, tuple) else (out,)
+            obs = self._history.reset(obs)
+            return (obs, *rest) if isinstance(out, tuple) else obs
+
+        def step(self, a, **kwargs):
+            obs, *rest = super().step(a, **kwargs)
+            return (obs if self._history is None else self._history.push(obs), *rest)
 
         def get_obs_dict(self, sim):
             obs = super().get_obs_dict(sim)
