@@ -1,13 +1,14 @@
 # Mechanism checks (hold-last-value repair, rollout logs)
 
-Run on UCloud on the trained dropout-only policies (tag `fR`), not reproducible without the checkpoints:
+Evaluation-only analyses of the trained dropout-only policies (tag `fR`, P2, seeds 0-3, last checkpoint) and, for the anticipation check, the 16 C1/C2 P2 policies at N1.
 
-```bash
-python scripts/hold_last_eval.py ...     # test-time repair: replace a dropped channel by its last valid value (MYO_HOLD_LAST=flag|hidden)
-python scripts/rollout_log.py ...        # per-step logs of one deterministic rollout per policy
-python scripts/rollout_events.py ...     # event analysis of those logs (drop events vs. roughness, lag correlation)
-```
-Each script prints its arguments with `--help`. The summary tables are Table `hold` and the mechanism paragraph of the report.
+| Folder | Content | Script |
+|---|---|---|
+| `hold_last/hold_last_summary.{txt,csv}` | Table `hold` of the report (mean, SD, paired change, permutation p) | `scripts/hold_last_eval.py` |
+| `hold_last/{none,flag,hidden}/stage2_eval.csv` | per policy and terrain map: `none` = as trained, `flag` = last value kept, validity bit 0, `hidden` = last value kept, bit 1 | `scripts/hold_last_eval.py` |
+| `rollout_log/dropout/` | per-step logs (`*_ts<k>.csv`, terrain map k) of the prosthesis command and the dropout mask; `analysis.txt/csv` = per-policy statistics (command size and change, change at dropout events, lag correlation with roughness), `events_*.csv` = event study | `scripts/rollout_log.py`, `scripts/rollout_events.py` |
+| `rollout_log/anticipation/` | the same logs without dropout (16 policies) for the "does the command anticipate the terrain" check | same |
 
-Raw outputs (`hold_last/`, `rollout_log/{dropout,anticipation}/`, `analysis.txt`) were written on UCloud to `/work/ai3_test_train/`; copy the small `*.csv` / `*.txt` files here
-(`results/mechanism/hold_last/`, `results/mechanism/rollout_log/`) before the workspace is deleted. Do not copy videos or checkpoints.
+Reading note: the `none` rows use 10 episodes on each of 3 terrain maps and an unseeded dropout mask, the main tables (`stage2_eval/eval_exp/fR_*`) use 20 episodes per map.
+The absolute values therefore differ by up to about 50 steps (C1: 569 vs 518); compare the repair rows only with the `none` row of the same table, as the report does.
+The raw `extra_run.log` of the UCloud job is not kept (it only contains progress output).

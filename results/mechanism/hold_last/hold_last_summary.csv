@@ -1,0 +1,7 @@
+controller,mode,n,mean,sd,delta_vs_none,p_vs_none
+gru,none,4,745.9,28.5,,
+gru,flag,4,703.3,38.8,-42.7,0.125
+gru,hidden,4,743.8,55.7,-2.2,0.875
+mlp,none,4,568.6,45.8,,
+mlp,flag,4,586.9,54.2,18.3,0.75
+mlp,hidden,4,606.1,77.4,37.5,0.75
