@@ -1,0 +1,11 @@
+mean steps survived (of 1000), random terrain 6 cm, last checkpoint, unit = training seed, reference = 'none (P1)'
+
+group                         n     mean      SD      min      max      diff              95% CI       p
+none (P1)                     4    492.6    35.7    447.6    527.9
+to 0.2 m                      4    507.4    23.9    477.9    530.4     +14.8  [  -21.2,  +50.8]   0.514
+to 0.4 m                      4    566.5    49.7    515.3    630.7     +73.9  [  +25.0, +127.7]   0.057
+to 0.6 m                      4    642.9    71.9    582.7    741.1    +150.3  [  +87.2, +221.0]   0.029
+to 0.8 m                      4    631.7    65.5    551.0    696.2    +139.1  [  +75.1, +200.7]   0.029
+to 1.0 m (P2)                 8    625.4    70.8    519.6    725.6    +132.8  [  +78.5, +186.8]   0.008
+
+SD = standard deviation over training seeds; CI = bootstrap over seeds (too narrow with few seeds); p = permutation test, uncorrected for the number of groups compared (multiply by that number for a rough Bonferroni bound).

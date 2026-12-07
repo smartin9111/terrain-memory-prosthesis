@@ -30,7 +30,7 @@ The noise scale is expressed in each input's native units, so one shared scalar 
 
 ## Integration note
 
-This helper is intentionally a tested building block, not yet wired into `preview_env.py` or the Stage-2 policy. The 40-value Stage-1 observation must remain unchanged for the frozen human actor. Therefore, do **not** corrupt the shared environment observation in place: that would also perturb the frozen human actor. The next integration step must route a corrupted 40-value block (and, if using dropout, its 40 validity bits) to the prosthesis actor only, while preserving the clean 40-value prefix for the human actor and the clean privileged preview for the critic. The actor's observation ranges and warm-start weight mapping must be updated together.
+The helper is wired into `preview_env.py` (observation layout below). The 40-value Stage-1 observation must remain unchanged for the frozen human actor. Therefore, do **not** corrupt the shared environment observation in place: that would also perturb the frozen human actor. The next integration step must route a corrupted 40-value block (and, if using dropout, its 40 validity bits) to the prosthesis actor only, while preserving the clean 40-value prefix for the human actor and the clean privileged preview for the critic. The actor's observation ranges and warm-start weight mapping must be updated together.
 
 
 ## Environment and policy interface

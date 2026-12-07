@@ -15,12 +15,21 @@ venv/
 .vscode/
 .idea/
 
-# Training outputs
+# Training outputs: raw run folders, checkpoints and videos are never committed; the curated results/ tree is (see results/README.md)
 results/*
 !results/.gitkeep
+!results/README.md
 !results/stage1/
-results/stage1/**/*.mp4
-results/stage1/**/*.npz
+!results/stage2_eval/
+!results/checkpoint_sweep/
+!results/gru_ablation/
+!results/analysis/
+!results/mechanism/
+!results/figures/
+!results/inventory/
+results/**/*.mp4
+results/**/*.npz
+results/**/*.zip
 runs/
 logs/
 wandb/
@@ -39,10 +48,5 @@ __MACOSX/
 *.zip
 
 # Pilot / evaluation outputs, archives
-pilot_out/
-__MACOSX/
-*.zip
-compare_smoke/
-compare_out/
 compare_smoke/
 compare_out/

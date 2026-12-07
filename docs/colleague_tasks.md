@@ -1,5 +1,7 @@
 # Handover: the perception axis (P1/P2), terrain and evaluation
 
+> Historical (written before the experiments). Results and the final analysis are in `results/` (see `results/README.md`); several tasks below were done in a different form.
+
 Project: how much terrain preview (0.2-1.0 m ahead) does a powered ankle prosthesis controller need for robust walking on
 rough ground, and does a recurrent controller compensate when the preview is poor? Design 2x2: **P1/P2** (proprioception only /
 + terrain preview) x **C1/C2** (feed-forward PPO / recurrent). Split: Martin = controller axis (C1, C2, freezing of the human,

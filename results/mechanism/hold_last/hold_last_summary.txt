@@ -1,0 +1,10 @@
+ gru    none: n=4 mean  745.9 (SD  28.5)
+ gru    flag: n=4 mean  703.3 (SD  38.8)   change vs none:  -42.7 (paired, p=0.125)
+ gru  hidden: n=4 mean  743.8 (SD  55.7)   change vs none:   -2.2 (paired, p=0.875)
+ mlp    none: n=4 mean  568.6 (SD  45.8)
+ mlp    flag: n=4 mean  586.9 (SD  54.2)   change vs none:  +18.3 (paired, p=0.750)
+ mlp  hidden: n=4 mean  606.1 (SD  77.4)   change vs none:  +37.5 (paired, p=0.750)
+
+   none: mlp - gru = -177.3   (permutation p=0.029, 4 vs 4 seeds)
+   flag: mlp - gru = -116.4   (permutation p=0.029, 4 vs 4 seeds)
+ hidden: mlp - gru = -137.7   (permutation p=0.086, 4 vs 4 seeds)

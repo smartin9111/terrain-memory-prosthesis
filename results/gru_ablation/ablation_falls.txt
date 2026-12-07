@@ -1,0 +1,9 @@
+fall rate, random terrain 6 cm, last checkpoint, unit = training seed, reference = 'none'
+
+group                         n     mean      SD      min      max      diff              95% CI       p
+none                          8      0.5     0.1      0.4      0.7
+repeat                        8      0.6     0.2      0.3      0.8      +0.0  [   -0.1,   +0.1]   0.822
+shuffle                       8      0.8     0.2      0.6      1.0      +0.3  [   +0.2,   +0.4]   0.001
+zero                          8      0.8     0.1      0.6      1.0      +0.2  [   +0.1,   +0.3]   0.001
+
+SD = standard deviation over training seeds; CI = bootstrap over seeds (too narrow with few seeds); p = permutation test, uncorrected for the number of groups compared (multiply by that number for a rough Bonferroni bound).

@@ -1,0 +1,6 @@
+family,test,effect,ci_lo,ci_hi,p,p_holm
+memory,"memory, all 6 cells",33.0,12.2,55.5,0.0125,0.0374
+memory,memory x noise (N2 minus N0),22.2,-37.5,75.3,0.5934,0.5934
+memory,memory x preview (P2 minus P1),-45.0,-90.1,-0.9,0.1068,0.2137
+preview,"preview, all 6 cells",111.1,89.6,134.1,0.0,0.0
+preview,preview x noise (N2 minus N0),-39.3,-99.7,16.1,0.4443,0.4443

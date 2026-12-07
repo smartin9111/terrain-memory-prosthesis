@@ -12,8 +12,8 @@ Environment variables (read at env construction, therefore inherited by subproce
     MYO_PREVIEW_SCALE      default 0.1
     MYO_PREVIEW_ZERO       "1" -> the block is always zeros (ablation: same obs size, no information)
 
-TODO (perception owner): noise / dropout / delay of the preview. Rule for a fair C1-vs-C2 comparison: the perception
-must not carry hidden memory; a dropout is zeros + a validity bit, the same delay for both controllers.
+The preview itself is always clean. Sensor imperfections (noise, delay, dropout) are applied to the proprioceptive channels only
+(common/sensor_effects.py); the perception must not carry hidden memory, so that C1 and C2 stay comparable.
 """
 from __future__ import annotations
 

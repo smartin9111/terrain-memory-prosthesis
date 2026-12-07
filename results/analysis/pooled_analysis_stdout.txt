@@ -1,0 +1,84 @@
+{('N0', 'P1', 'C1'): 4, ('N0', 'P1', 'C2'): 4, ('N0', 'P2', 'C1'): 4, ('N0', 'P2', 'C2'): 4, ('N1', 'P1', 'C1'): 4, ('N1', 'P1', 'C2'): 4, ('N1', 'P2', 'C1'): 8, ('N1', 'P2', 'C2'): 8, ('N2', 'P1', 'C1'): 4, ('N2', 'P1', 'C2'): 4, ('N2', 'P2', 'C1'): 8, ('N2', 'P2', 'C2'): 8}
+ family                           test  effect  ci_lo  ci_hi      p  p_holm
+ memory            memory, all 6 cells    33.0   12.2   55.5 0.0125  0.0374
+ memory   memory x noise (N2 minus N0)    22.2  -37.5   75.3 0.5934  0.5934
+ memory memory x preview (P2 minus P1)   -45.0  -90.1   -0.9 0.1068  0.2137
+preview           preview, all 6 cells   111.1   89.6  134.1 0.0000  0.0000
+preview  preview x noise (N2 minus N0)   -39.3  -99.7   16.1 0.4443  0.4443
+                                          analysis  effect      p
+                            steps 6cm, all 6 cells  33.040 0.0120
+                      steps 6cm, P1 only (3 cells)  55.515 0.0107
+                      steps 6cm, P2 only (3 cells)  10.565 0.4433
+                       steps 6cm, level N0 (P1+P2)  24.458 0.5423
+                       steps 6cm, level N1 (P1+P2)  27.987 0.1809
+                       steps 6cm, level N2 (P1+P2)  46.674 0.0032
+fall rate 6cm (negative = fewer falls with memory)  -0.059 0.0041
+                                         steps 4cm  14.921 0.0861
+                                         steps 8cm  16.536 0.0923
+                              steps sinusoidal 4cm  -3.515 0.8656
+                                        steps flat  -7.044 0.1176
+      steps 6cm, dropping the lowest N0/P1/C1 seed  24.905 0.0246
+              steps 6cm, seeds 0-3 only (balanced)  39.399 0.0047 
+  ckpt_steps  effect      p
+      16384    -5.6 0.3651
+    1490944    21.3 0.1015
+    2801664    34.1 0.0127
+    4276224    35.4 0.0205
+    5750784    43.9 0.0020
+    7225344    36.0 0.0064
+    8536064    48.2 0.0003
+   10010624    32.1 0.0143
+                         contrast  seeds  effect  p_exact  p_holm                                   family
+          Preview, C1, N1 (P2-P1) 8 vs 4   165.1   0.0020  0.0081     preview, 4 contrasts (C1/C2 x N1/N2)
+          Preview, C1, N2 (P2-P1) 8 vs 4    69.1   0.0061  0.0182     preview, 4 contrasts (C1/C2 x N1/N2)
+          Preview, C2, N1 (P2-P1) 8 vs 4   132.8   0.0081  0.0182     preview, 4 contrasts (C1/C2 x N1/N2)
+          Preview, C2, N2 (P2-P1) 8 vs 4    75.9   0.0081  0.0182     preview, 4 contrasts (C1/C2 x N1/N2)
+  Memory with preview, N0 (C2-C1) 4 vs 4   -30.3   0.2000  0.4000            memory with preview, 3 levels
+  Memory with preview, N1 (C2-C1) 8 vs 8    11.9   0.6766  0.6766            memory with preview, 3 levels
+  Memory with preview, N2 (C2-C1) 8 vs 8    50.1   0.0126  0.0378            memory with preview, 3 levels
+Preview range 0.2 m, C1 (vs none) 4 vs 4    61.6   0.2000  0.2286 preview range, C1, 5 ranges against none
+Preview range 0.4 m, C1 (vs none) 4 vs 4    77.1   0.1143  0.2286 preview range, C1, 5 ranges against none
+Preview range 0.6 m, C1 (vs none) 4 vs 4   100.4   0.0286  0.1143 preview range, C1, 5 ranges against none
+Preview range 0.8 m, C1 (vs none) 4 vs 4   165.0   0.0286  0.1143 preview range, C1, 5 ranges against none
+Preview range 1.0 m, C1 (vs none) 8 vs 4   165.1   0.0020  0.0101 preview range, C1, 5 ranges against none
+Preview range 0.2 m, C2 (vs none) 4 vs 4    14.8   0.5143  0.5143 preview range, C2, 5 ranges against none
+Preview range 0.4 m, C2 (vs none) 4 vs 4    73.9   0.0571  0.1143 preview range, C2, 5 ranges against none
+Preview range 0.6 m, C2 (vs none) 4 vs 4   150.3   0.0286  0.1143 preview range, C2, 5 ranges against none
+Preview range 0.8 m, C2 (vs none) 4 vs 4   139.1   0.0286  0.1143 preview range, C2, 5 ranges against none
+Preview range 1.0 m, C2 (vs none) 8 vs 4   132.8   0.0081  0.0404 preview range, C2, 5 ranges against none
+       Memory, noise only (C2-C1) 4 vs 4    81.1   0.2286  0.4571     memory under single faults, 3 faults
+       Memory, delay only (C2-C1) 4 vs 4    63.3   0.2571  0.4571     memory under single faults, 3 faults
+     Memory, dropout only (C2-C1) 4 vs 4   150.5   0.0286  0.0857     memory under single faults, 3 faults
+          C1, noise only vs clean 4 vs 4  -134.6   0.0286  0.0857     loss against clean, C1, 4 conditions
+          C1, delay only vs clean 4 vs 4  -202.6   0.0286  0.0857     loss against clean, C1, 4 conditions
+        C1, dropout only vs clean 4 vs 4  -182.3   0.0286  0.0857     loss against clean, C1, 4 conditions
+      C1, all three (N2) vs clean 8 vs 4  -289.3   0.0020  0.0081     loss against clean, C1, 4 conditions
+ window  n_policies  mean_none  mean_mode  sd_mode  change  n_policies_worse  p_signflip  p_holm
+ repeat           8      639.2      618.3    114.8   -20.8                 3      0.6875  0.6875
+shuffle           8      639.2      472.2    146.0  -166.9                 7      0.0234  0.0702
+   zero           8      639.2      519.8    108.5  -119.3                 7      0.0234  0.0702
+                             claim  nA  nB  margin  diff  ci90_lo  ci90_hi  p_tost
+              window K=8 (vs K=16)   4   8      50   8.5    -55.8     72.7   0.133
+              window K=8 (vs K=16)   4   8      75   8.5    -55.8     72.7   0.045
+             window K=32 (vs K=16)   4   8      50   9.6    -43.1     62.3   0.097
+             window K=32 (vs K=16)   4   8      75   9.6    -43.1     62.3   0.024
+                 hidden 16 (vs 32)   4   8      50  69.5     -6.9    145.9   0.679
+                 hidden 16 (vs 32)   4   8      75  69.5     -6.9    145.9   0.448
+                 hidden 64 (vs 32)   4   8      50  41.8    -73.9    157.4   0.445
+                 hidden 64 (vs 32)   4   8      75  41.8    -73.9    157.4   0.291
+    memory, clean sensors, preview   4   4      50 -30.3    -72.1     11.6   0.192
+    memory, clean sensors, preview   4   4      75 -30.3    -72.1     11.6   0.042
+memory, mild imperfection, preview   8   8      50  11.9    -39.2     62.9   0.103
+memory, mild imperfection, preview   8   8      75  11.9    -39.2     62.9   0.024
+terrain maps per policy: 3
+variance of one terrain map (run x map interaction + 20 episodes): 6590 (SD 81 steps)
+training-seed variance, mean over 12 cells (raw, can be negative): 188 (SD 14 steps); in a few cells it is clearly positive
+pooled within-cell SD of a policy's mean (observed): 48.8
+share of the variance of a policy's mean that is evaluation noise at k=3: 92%
+SD of a policy's mean with k maps (model): k=3: 48.8, k=10: 29.1, k=20: 22.8, k=40: 18.8
+
+smallest detectable difference (80% power, alpha 0.05 two-sided), observed SD vs SD with 20 maps:
+   4 seeds per group:   116 steps (observed)      54 steps (20 maps)
+   8 seeds per group:    74 steps (observed)      34 steps (20 maps)
+  16 seeds per group:    50 steps (observed)      23 steps (20 maps)
+  32 seeds per group:    35 steps (observed)      16 steps (20 maps)

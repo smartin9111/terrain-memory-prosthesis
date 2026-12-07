@@ -1,0 +1,42 @@
+{
+ "stage2_P2_gru_s0_fR_20261025-141129": {
+  "controller": "gru",
+  "seed": 0,
+  "cond": "P2"
+ },
+ "stage2_P2_gru_s1_fR_20261025-154351": {
+  "controller": "gru",
+  "seed": 1,
+  "cond": "P2"
+ },
+ "stage2_P2_gru_s2_fR_20261025-172551": {
+  "controller": "gru",
+  "seed": 2,
+  "cond": "P2"
+ },
+ "stage2_P2_gru_s3_fR_20261025-210335": {
+  "controller": "gru",
+  "seed": 3,
+  "cond": "P2"
+ },
+ "stage2_P2_mlp_s0_fR_20261025-141129": {
+  "controller": "mlp",
+  "seed": 0,
+  "cond": "P2"
+ },
+ "stage2_P2_mlp_s1_fR_20261025-154255": {
+  "controller": "mlp",
+  "seed": 1,
+  "cond": "P2"
+ },
+ "stage2_P2_mlp_s2_fR_20261025-172318": {
+  "controller": "mlp",
+  "seed": 2,
+  "cond": "P2"
+ },
+ "stage2_P2_mlp_s3_fR_20261025-205656": {
+  "controller": "mlp",
+  "seed": 3,
+  "cond": "P2"
+ }
+}

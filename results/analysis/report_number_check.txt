@@ -1,0 +1,173 @@
+ok  main N0/P1/C1 mean                                             reported        534 recomputed        534
+ok  main N0/P1/C1 SD                                               reported      106.5 recomputed      106.5
+ok  main N0/P1/C2 mean                                             reported      613.1 recomputed      613.1
+ok  main N0/P1/C2 SD                                               reported       39.3 recomputed      39.34
+ok  main N0/P2/C1 mean                                             reported      700.5 recomputed      700.5
+ok  main N0/P2/C1 SD                                               reported       35.7 recomputed       35.7
+ok  main N0/P2/C2 mean                                             reported      670.3 recomputed      670.3
+ok  main N0/P2/C2 SD                                               reported       20.3 recomputed      20.32
+ok  main N1/P1/C1 mean                                             reported      448.5 recomputed      448.5
+ok  main N1/P1/C1 SD                                               reported       42.6 recomputed      42.63
+ok  main N1/P1/C2 mean                                             reported      492.6 recomputed      492.6
+ok  main N1/P1/C2 SD                                               reported       35.7 recomputed      35.72
+ok  main N1/P2/C1 mean                                             reported      613.6 recomputed      613.6
+ok  main N1/P2/C1 SD                                               reported       37.7 recomputed      37.67
+ok  main N1/P2/C2 mean                                             reported      625.4 recomputed      625.4
+ok  main N1/P2/C2 SD                                               reported       70.8 recomputed      70.76
+ok  main N2/P1/C1 mean                                             reported      342.1 recomputed      342.2
+ok  main N2/P1/C1 SD                                               reported       11.3 recomputed      11.32
+ok  main N2/P1/C2 mean                                             reported      385.4 recomputed      385.4
+ok  main N2/P1/C2 SD                                               reported       45.4 recomputed      45.38
+ok  main N2/P2/C1 mean                                             reported      411.2 recomputed      411.2
+ok  main N2/P2/C1 SD                                               reported       35.4 recomputed      35.42
+ok  main N2/P2/C2 mean                                             reported      461.3 recomputed      461.3
+ok  main N2/P2/C2 SD                                               reported         33 recomputed      33.01
+ok  hz1_mlp mean                                                   reported      510.1 recomputed      510.1
+ok  hz1_mlp SD                                                     reported       65.3 recomputed      65.33
+ok  hz2_mlp mean                                                   reported      525.6 recomputed      525.6
+ok  hz2_mlp SD                                                     reported       73.1 recomputed      73.06
+ok  hz3_mlp mean                                                   reported      548.9 recomputed      548.9
+ok  hz3_mlp SD                                                     reported       30.9 recomputed      30.92
+ok  hz4_mlp mean                                                   reported      613.5 recomputed      613.5
+ok  hz4_mlp SD                                                     reported       48.7 recomputed      48.68
+ok  hz1_gru mean                                                   reported      507.4 recomputed      507.4
+ok  hz1_gru SD                                                     reported       23.9 recomputed      23.93
+ok  hz2_gru mean                                                   reported      566.5 recomputed      566.5
+ok  hz2_gru SD                                                     reported       49.7 recomputed      49.72
+ok  hz3_gru mean                                                   reported      642.9 recomputed      642.9
+ok  hz3_gru SD                                                     reported       71.9 recomputed      71.86
+ok  hz4_gru mean                                                   reported      631.7 recomputed      631.7
+ok  hz4_gru SD                                                     reported       65.5 recomputed      65.52
+ok  fN_mlp mean                                                    reported      565.9 recomputed      565.9
+ok  fN_mlp SD                                                      reported       78.1 recomputed      78.13
+ok  fD_mlp mean                                                    reported      497.9 recomputed      497.9
+ok  fD_mlp SD                                                      reported       71.9 recomputed      71.87
+ok  fR_mlp mean                                                    reported      518.2 recomputed      518.2
+ok  fR_mlp SD                                                      reported        8.5 recomputed      8.455
+ok  fN_gru mean                                                    reported        647 recomputed        647
+ok  fN_gru SD                                                      reported       81.8 recomputed      81.83
+ok  fD_gru mean                                                    reported      561.2 recomputed      561.2
+ok  fD_gru SD                                                      reported         39 recomputed      39.02
+ok  fR_gru mean                                                    reported      668.7 recomputed      668.7
+ok  fR_gru SD                                                      reported       35.5 recomputed      35.47
+ok  g8_32_gru mean                                                 reported      633.9 recomputed      633.9
+ok  g8_32_gru SD                                                   reported       48.6 recomputed      48.56
+ok  g32_32_gru mean                                                reported        635 recomputed        635
+ok  g32_32_gru SD                                                  reported       29.6 recomputed      29.55
+ok  g16_16_gru mean                                                reported      694.9 recomputed      694.9
+ok  g16_16_gru SD                                                  reported       62.9 recomputed      62.88
+ok  g16_64_gru mean                                                reported      667.2 recomputed      667.2
+ok  g16_64_gru SD                                                  reported      100.5 recomputed      100.5
+ok  Preview, C1, N1 (P2-P1) effect                                 reported      165.1 recomputed      165.1
+ok  Preview, C1, N1 (P2-P1) p                                      reported      0.002 recomputed      0.002
+ok  Preview, C1, N1 (P2-P1) Holm                                   reported      0.008 recomputed     0.0081
+ok  Preview, C2, N1 (P2-P1) effect                                 reported      132.8 recomputed      132.8
+ok  Preview, C2, N1 (P2-P1) p                                      reported      0.008 recomputed     0.0081
+ok  Preview, C2, N1 (P2-P1) Holm                                   reported      0.018 recomputed     0.0182
+ok  Preview, C1, N2 (P2-P1) effect                                 reported       69.1 recomputed       69.1
+ok  Preview, C1, N2 (P2-P1) p                                      reported      0.006 recomputed     0.0061
+ok  Preview, C1, N2 (P2-P1) Holm                                   reported      0.018 recomputed     0.0182
+ok  Preview, C2, N2 (P2-P1) effect                                 reported       75.9 recomputed       75.9
+ok  Preview, C2, N2 (P2-P1) p                                      reported      0.008 recomputed     0.0081
+ok  Preview, C2, N2 (P2-P1) Holm                                   reported      0.018 recomputed     0.0182
+ok  Memory with preview, N0 (C2-C1) effect                         reported      -30.3 recomputed      -30.3
+ok  Memory with preview, N0 (C2-C1) p                              reported        0.2 recomputed        0.2
+ok  Memory with preview, N0 (C2-C1) Holm                           reported        0.4 recomputed        0.4
+ok  Memory with preview, N1 (C2-C1) effect                         reported       11.9 recomputed       11.9
+ok  Memory with preview, N1 (C2-C1) p                              reported      0.677 recomputed     0.6766
+ok  Memory with preview, N1 (C2-C1) Holm                           reported      0.677 recomputed     0.6766
+ok  Memory with preview, N2 (C2-C1) effect                         reported       50.1 recomputed       50.1
+ok  Memory with preview, N2 (C2-C1) p                              reported      0.013 recomputed     0.0126
+ok  Memory with preview, N2 (C2-C1) Holm                           reported      0.038 recomputed     0.0378
+ok  Preview range 0.6 m, C2 (vs none) effect                       reported      150.3 recomputed      150.3
+ok  Preview range 0.6 m, C2 (vs none) p                            reported      0.029 recomputed     0.0286
+ok  Preview range 0.6 m, C2 (vs none) Holm                         reported      0.114 recomputed     0.1143
+ok  Preview range 1.0 m, C1 (vs none) effect                       reported      165.1 recomputed      165.1
+ok  Preview range 1.0 m, C1 (vs none) p                            reported      0.002 recomputed      0.002
+ok  Preview range 1.0 m, C1 (vs none) Holm                         reported       0.01 recomputed     0.0101
+ok  Memory, dropout only (C2-C1) effect                            reported      150.5 recomputed      150.5
+ok  Memory, dropout only (C2-C1) p                                 reported      0.029 recomputed     0.0286
+ok  Memory, dropout only (C2-C1) Holm                              reported      0.086 recomputed     0.0857
+ok  C1, all three (N2) vs clean effect                             reported     -289.3 recomputed     -289.3
+ok  C1, all three (N2) vs clean p                                  reported      0.002 recomputed      0.002
+ok  C1, all three (N2) vs clean Holm                               reported      0.008 recomputed     0.0081
+ok  window shuffle change                                          reported       -167 recomputed     -166.9
+ok  window shuffle p                                               reported      0.023 recomputed     0.0234
+ok  window shuffle Holm                                            reported       0.07 recomputed     0.0702
+ok  window zero change                                             reported       -119 recomputed     -119.3
+ok  window zero p                                                  reported      0.023 recomputed     0.0234
+ok  window zero Holm                                               reported       0.07 recomputed     0.0702
+ok  window repeat change                                           reported        -21 recomputed      -20.8
+ok  window repeat p                                                reported       0.69 recomputed     0.6875
+ok  window repeat Holm                                             reported       0.69 recomputed     0.6875
+ok  pooled memory, all 6 cells effect                              reported         33 recomputed         33
+ok  pooled memory, all 6 cells CI low                              reported         12 recomputed       12.2
+ok  pooled memory, all 6 cells CI high                             reported         56 recomputed       55.5
+ok  pooled memory, all 6 cells Holm                                reported      0.037 recomputed     0.0374
+ok  pooled memory x preview (P2 minus P1) effect                   reported        -45 recomputed        -45
+ok  pooled memory x preview (P2 minus P1) CI low                   reported        -90 recomputed      -90.1
+ok  pooled memory x preview (P2 minus P1) CI high                  reported         -1 recomputed       -0.9
+ok  pooled memory x preview (P2 minus P1) Holm                     reported       0.21 recomputed     0.2137
+ok  pooled memory x noise (N2 minus N0) effect                     reported       22.2 recomputed       22.2
+ok  pooled memory x noise (N2 minus N0) CI low                     reported        -38 recomputed      -37.5
+ok  pooled memory x noise (N2 minus N0) CI high                    reported         75 recomputed       75.3
+ok  pooled memory x noise (N2 minus N0) Holm                       reported       0.59 recomputed     0.5934
+ok  pooled preview, all 6 cells effect                             reported      111.1 recomputed      111.1
+ok  pooled preview, all 6 cells CI low                             reported         90 recomputed       89.6
+ok  pooled preview, all 6 cells CI high                            reported        134 recomputed      134.1
+ok  pooled preview, all 6 cells Holm                               reported          0 recomputed          0
+ok  pooled N1+N2 preview cells effect                              reported         31 recomputed      30.98
+ok  pooled N1+N2 preview cells p                                   reported      0.076 recomputed    0.07313
+ok  TOST window K=8 (vs K=16) +-75                                 reported      0.045 recomputed      0.045
+ok  TOST window K=32 (vs K=16) +-75                                reported      0.024 recomputed      0.024
+ok  TOST hidden 16 (vs 32) +-75                                    reported       0.45 recomputed      0.448
+ok  TOST hidden 64 (vs 32) +-75                                    reported       0.29 recomputed      0.291
+ok  TOST memory, clean sensors, preview +-75                       reported      0.042 recomputed      0.042
+ok  TOST memory, mild imperfection, preview +-75                   reported      0.024 recomputed      0.024
+ok  noise budget '(SD 81 steps)'                                   reported          1 recomputed          1
+ok  noise budget '(SD 14 steps)'                                   reported          1 recomputed          1
+ok  noise budget 'evaluation noise at k=3: 92%'                    reported          1 recomputed          1
+ok  noise budget '4 seeds per group:   116'                        reported          1 recomputed          1
+ok  noise budget '8 seeds per group:    74'                        reported          1 recomputed          1
+ok  noise budget '16 seeds per group:    50'                       reported          1 recomputed          1
+ok  sensitivity steps 6cm, P1 only (3 cells)                       reported       55.5 recomputed      55.52
+ok  sensitivity steps 6cm, P2 only (3 cells)                       reported       10.6 recomputed      10.56
+ok  sensitivity fall rate 6cm (negative = fewer falls with memory) reported     -0.059 recomputed     -0.059
+ok  sensitivity steps 6cm, seeds 0-3 only (balanced)               reported       39.4 recomputed       39.4
+ok  sensitivity steps 6cm, dropping the lowest N0/P1/C1 seed       reported       24.9 recomputed      24.91
+ok  checkpoint 2.8M effect                                         reported       34.1 recomputed       34.1
+ok  checkpoint last effect                                         reported       32.1 recomputed       32.1
+ok  hold none mlp mean                                             reported      568.6 recomputed      568.6
+ok  hold none mlp SD                                               reported       45.8 recomputed      45.84
+ok  hold flag mlp mean                                             reported      586.9 recomputed      586.9
+ok  hold flag mlp SD                                               reported       54.2 recomputed      54.15
+ok  hold hidden mlp mean                                           reported      606.1 recomputed      606.1
+ok  hold hidden mlp SD                                             reported       77.4 recomputed      77.44
+ok  hold none gru mean                                             reported      745.9 recomputed      745.9
+ok  hold none gru SD                                               reported       28.5 recomputed      28.52
+ok  hold flag gru mean                                             reported      703.3 recomputed      703.3
+ok  hold flag gru SD                                               reported       38.8 recomputed      38.83
+ok  hold hidden gru mean                                           reported      743.8 recomputed      743.8
+ok  hold hidden gru SD                                             reported       55.7 recomputed      55.72
+ok  dropout rollout mlp command_mean_abs_change                    reported      0.406 recomputed      0.406
+ok  dropout rollout mlp change_drop0                               reported      0.403 recomputed     0.4033
+ok  dropout rollout mlp change_drop1_2                             reported      0.409 recomputed     0.4087
+ok  dropout rollout mlp change_drop3plus                           reported      0.402 recomputed     0.4025
+ok  dropout rollout gru command_mean_abs_change                    reported      0.386 recomputed     0.3859
+ok  dropout rollout gru change_drop0                               reported      0.388 recomputed     0.3881
+ok  dropout rollout gru change_drop1_2                             reported      0.388 recomputed     0.3878
+ok  dropout rollout gru change_drop3plus                           reported      0.382 recomputed     0.3817
+ok  terrain events mlp early excess                                reported     0.0318 recomputed    0.03178
+ok  terrain events mlp late excess                                 reported      0.003 recomputed   0.003013
+ok  terrain events gru early excess                                reported     0.0334 recomputed    0.03341
+ok  terrain events gru late excess                                 reported      0.005 recomputed   0.005043
+ok  memory without preview N0                                      reported         79 recomputed      79.19
+ok  memory without preview N1                                      reported         44 recomputed       44.1
+ok  memory without preview N2                                      reported         43 recomputed      43.25
+ok  memory x noise, averaged over P1 and P2 (+22)                  reported         22 recomputed      22.22
+ok  SD C1/P1/N0 (106)                                              reported        106 recomputed      106.5
+ok  mean of per-cell evaluation-noise shares (83%)                 reported         83 recomputed      82.57
+ok  cells with negative seed variance share=100% (9 of 12)         reported          9 recomputed          9
+ok  distance C2-C1 N2/P2                                           reported        2.3 recomputed       2.26
+
+171 of 171 quoted numbers agree
