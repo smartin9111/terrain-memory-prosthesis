@@ -161,6 +161,13 @@ ok  terrain events mlp early excess                                reported     
 ok  terrain events mlp late excess                                 reported      0.003 recomputed   0.003013
 ok  terrain events gru early excess                                reported     0.0334 recomputed    0.03341
 ok  terrain events gru late excess                                 reported      0.005 recomputed   0.005043
+ok  memory without preview N0                                      reported         79 recomputed      79.19
+ok  memory without preview N1                                      reported         44 recomputed       44.1
+ok  memory without preview N2                                      reported         43 recomputed      43.25
+ok  memory x noise, averaged over P1 and P2 (+22)                  reported         22 recomputed      22.22
+ok  SD C1/P1/N0 (106)                                              reported        106 recomputed      106.5
+ok  mean of per-cell evaluation-noise shares (83%)                 reported         83 recomputed      82.57
+ok  cells with negative seed variance share=100% (9 of 12)         reported          9 recomputed          9
 ok  distance C2-C1 N2/P2                                           reported        2.3 recomputed       2.26
 
-164 of 164 quoted numbers agree
+171 of 171 quoted numbers agree

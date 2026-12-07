@@ -105,6 +105,24 @@ for k, early, late in [("mlp", .0318, .0030), ("gru", .0334, .0050)]:
     x = ev[ev.controller == k]
     chk(f"terrain events {k} early excess", early, x.early_excess.mean(), .00006)
     chk(f"terrain events {k} late excess", late, x.late_excess.mean(), .00006)
+# interaction statements and variance shares quoted in the discussion
+for l, v in (("N0", 79), ("N1", 44), ("N2", 43)):
+    chk(f"memory without preview {l}", v, c[l, "P1", "C2"].mean() - c[l, "P1", "C1"].mean(), .6)
+mem = lambda l, p_: c[l, p_, "C2"].mean() - c[l, p_, "C1"].mean()
+chk("memory x noise, averaged over P1 and P2 (+22)", 22, np.mean([mem("N2", p_) - mem("N0", p_) for p_ in ("P1", "P2")]), .6)
+chk("SD C1/P1/N0 (106)", 106, c["N0", "P1", "C1"].std(ddof=1), .6)
+d_ = main[(main.terrain_kind == "random") & (main.amplitude == .06)]
+d_ = d_[d_.ckpt_steps == d_.groupby("run").ckpt_steps.transform("max")]
+shares = []
+for _, x in d_.groupby(["grp", "cond"]):
+    X = x.pivot_table(index="run", columns="terrain_seed", values="mean_steps").values
+    n, k = X.shape
+    gm, rm, tm = X.mean(), X.mean(1, keepdims=True), X.mean(0, keepdims=True)
+    mse = ((X - rm - tm + gm) ** 2).sum() / ((n - 1) * (k - 1))
+    sv = (k * ((rm - gm) ** 2).sum() / (n - 1) - mse) / k
+    shares.append((mse / k) / (max(sv, 0) + mse / k))
+chk("mean of per-cell evaluation-noise shares (83%)", 83, 100 * np.mean(shares), .6)
+chk("cells with negative seed variance share=100% (9 of 12)", 9, sum(sh > .999 for sh in shares), 0)
 # secondary: distance C2-C1 at N2 with preview
 dist = pa.cells_of(pa.seed_values(main, "mean_distance_m"))
 chk("distance C2-C1 N2/P2", 2.3, dist["N2", "P2", "C2"].mean() - dist["N2", "P2", "C1"].mean(), .06)

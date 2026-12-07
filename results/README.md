@@ -43,7 +43,7 @@ Neither needs MuJoCo or a GPU (pandas, scipy, matplotlib). The tables in `stage2
 | Table `ablation` | `gru_ablation/`, `inventory/gru_window.txt` |
 | Convergence paragraph | `checkpoint_sweep/`, `analysis/checkpoint_sweep_memory.csv` |
 | Noise budget (variance components, detectable difference) | `analysis/noise_budget.txt` |
-| Consistency check of every quoted number | `scripts/check_report_numbers.py` -> `analysis/report_number_check.txt` (164 of 164 agree) |
+| Consistency check of every quoted number | `scripts/check_report_numbers.py` -> `analysis/report_number_check.txt` (171 of 171 agree) |
 | Fig. learning | `analysis/learning_curve_points.csv` (training reward at 25/50/75/100 %, from the training logs) |
 | Table `hold`, Fig. mechanism | `mechanism/hold_last`, `mechanism/rollout_log` |
 | Table `speed` | measured training speed, `docs/ucloud.md` |
