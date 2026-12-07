@@ -6,6 +6,8 @@
 fig_memory_effect  steps survived by sensor level N0/N1/N2 x preview x controller: bars = mean over training seeds, bar whiskers = SD, dots = single seeds
 fig_range_factors  (a) preview range (b) one sensor imperfection at a time; dots = single seeds
 fig_learning       training reward at 25/50/75/100 % of the 10 M steps (points from results/analysis/learning_curve_points.csv)
+fig_stage1         Stage-1 checks (torque sensitivity, terrain calibration)
+fig_mechanism      hold-last repair and rollout summaries (dots = single policies)
 fig_forest         pooled effects (results/analysis/factorial_results.csv, run scripts/pooled_analysis.py first) and the robustness checks
 Value of one run = mean steps survived on random 6 cm terrain at the last checkpoint (same definition as scripts/pooled_analysis.py).
 """
@@ -144,6 +146,89 @@ def fig_forest(res, out):
     plt.close(fig)
 
 
+def fig_stage1(res, out):
+    sens = pd.read_csv(os.path.join(res, "stage1", "eval_final", "02", "02_sensitivity.csv"))
+    sc = sens[sens.kind.isin(["none", "zero", "scale"])].copy()
+    sc["scale"] = np.where(sc.kind == "none", 1.0, np.where(sc.kind == "zero", 0.0, sc.value))
+    sc = sc.sort_values("scale")
+    ter = pd.read_csv(os.path.join(res, "stage1", "eval_final", "03a", "03a_summary.csv"))
+    fig, axs = plt.subplots(1, 2, figsize=(3.45, 1.75))
+    ax = axs[0]
+    ax.errorbar(sc.scale, 100 * sc.fall_rate, [100 * (sc.fall_rate - sc.fall_ci_lo).clip(lower=0), 100 * (sc.fall_ci_hi - sc.fall_rate).clip(lower=0)], color=BLUE, marker="o", ms=3, capsize=1.5, lw=1)
+    ax.set_xlabel("command scale")
+    ax.set_ylabel("fall rate [%]")
+    ax.set_title("(a) Torque sensitivity", loc="left", fontsize=6.5)
+    ax = axs[1]
+    r = ter[ter.kind.isin(["flat", "random"])].sort_values("amplitude")
+    r = r[r.amplitude <= 0.1]
+    ax.errorbar(100 * r.amplitude, 100 * r.fall_rate, [100 * (r.fall_rate - r.fall_ci_lo).clip(lower=0), 100 * (r.fall_ci_hi - r.fall_rate).clip(lower=0)], color=ORANGE, marker="o", ms=3, capsize=1.5, lw=1)
+    ax.set_xlabel("terrain amplitude [cm]")
+    ax.set_title("(b) Terrain difficulty", loc="left", fontsize=6.5)
+    for a in axs:
+        a.set_ylim(-3, 105)
+    fig.tight_layout(pad=.4)
+    fig.savefig(os.path.join(out, "fig_stage1.png"), dpi=300)
+    plt.close(fig)
+
+
+def fig_mechanism(res, out):
+    hl = pd.read_csv(os.path.join(res, "mechanism", "hold_last", "hold_last_summary.csv"))
+    runs = []
+    for mode in ("none", "flag", "hidden"):
+        d = pd.read_csv(os.path.join(res, "mechanism", "hold_last", mode, "stage2_eval.csv"))
+        d = d[(d.terrain_kind == "random") & (d.amplitude == .06)]
+        g = d.groupby(["controller", "run"]).mean_steps.mean().reset_index()
+        g["mode"] = mode
+        runs.append(g)
+    g = pd.concat(runs)
+    fig, axs = plt.subplots(1, 3, figsize=(7.1, 2.0), gridspec_kw={"width_ratios": [1.15, 1, 1]})
+    ax = axs[0]
+    w = .36
+    for k, (c, col, hat) in enumerate((("mlp", ORANGE, ""), ("gru", ORANGE, "//"))):
+        for i, mode in enumerate(("none", "flag", "hidden")):
+            v = g[(g.controller == c) & (g["mode"] == mode)].mean_steps.values
+            x = i + (k - .5) * w
+            ax.bar(x, v.mean(), w * .94, color=col, alpha=.4 if k == 0 else .85, hatch=hat, edgecolor="white", lw=.4, label=("C1" if c == "mlp" else "C2") if i == 0 else None)
+            ax.errorbar(x, v.mean(), v.std(ddof=1), fmt="none", color="black", capsize=2, lw=.7)
+            dots(ax, x, v, ORANGE, w=.07)
+    ax.set_xticks(range(3))
+    ax.set_xticklabels(["as trained", "hold, bit 0", "hold, bit 1"], fontsize=6.3)
+    ax.set_ylabel("steps survived")
+    ax.set_title("(a) Hold-last repair, dropout-only policies", loc="left", fontsize=6.5)
+    ax.set_ylim(0, 960)
+    ax.legend(frameon=False, loc="upper left", ncol=2, fontsize=6)
+    ev = pd.read_csv(os.path.join(res, "mechanism", "rollout_log", "anticipation", "events_terrain.csv"))
+    ax = axs[1]
+    for k, (c, hat) in enumerate((("mlp", ""), ("gru", "//"))):
+        e = ev[ev.controller == c]
+        for i, col in enumerate(("early_excess", "late_excess")):
+            x = i + (k - .5) * w
+            ax.bar(x, e[col].mean(), w * .94, color=ORANGE, alpha=.4 if k == 0 else .85, hatch=hat, edgecolor="white", lw=.4)
+            ax.errorbar(x, e[col].mean(), e[col].std(ddof=1), fmt="none", color="black", capsize=2, lw=.7)
+            dots(ax, x, e[col].values, ORANGE, w=.07)
+    ax.set_xticks([0, 1])
+    ax.set_xticklabels(["early", "late"])
+    ax.set_ylabel("command excess over control")
+    ax.set_title("(b) Terrain events, N1, preview", loc="left", fontsize=6.5)
+    an = pd.read_csv(os.path.join(res, "mechanism", "rollout_log", "dropout", "analysis.csv"))
+    ax = axs[2]
+    for k, (c, hat) in enumerate((("mlp", ""), ("gru", "//"))):
+        e = an[an.controller == c]
+        for i, col in enumerate(("change_drop0", "change_drop1_2", "change_drop3plus")):
+            x = i + (k - .5) * w
+            ax.bar(x, e[col].mean(), w * .94, color=ORANGE, alpha=.4 if k == 0 else .85, hatch=hat, edgecolor="white", lw=.4)
+            ax.errorbar(x, e[col].mean(), e[col].std(ddof=1), fmt="none", color="black", capsize=2, lw=.7)
+            dots(ax, x, e[col].values, ORANGE, w=.07)
+    ax.set_xticks(range(3))
+    ax.set_xticklabels(["0", "1-2", "3+"])
+    ax.set_xlabel("missing channels")
+    ax.set_ylabel("abs. command change")
+    ax.set_title("(c) Dropout events", loc="left", fontsize=6.5)
+    fig.tight_layout(pad=.4)
+    fig.savefig(os.path.join(out, "fig_mechanism.png"), dpi=300)
+    plt.close(fig)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -159,6 +244,8 @@ def main():
     fig_learning(pd.read_csv(os.path.join(a.results, "analysis", "learning_curve_points.csv")), out)
     if os.path.exists(os.path.join(a.results, "analysis", "factorial_results.csv")):
         fig_forest(a.results, out)
+    fig_stage1(a.results, out)
+    fig_mechanism(a.results, out)
     print("figures written to", out)
 
 

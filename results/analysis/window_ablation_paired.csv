@@ -1,0 +1,4 @@
+window,n_policies,mean_none,mean_mode,sd_mode,change,n_policies_worse,p_signflip,p_holm
+repeat,8,639.2,618.3,114.8,-20.8,3,0.6875,0.6875
+shuffle,8,639.2,472.2,146.0,-166.9,7,0.0234,0.0702
+zero,8,639.2,519.8,108.5,-119.3,7,0.0234,0.0702

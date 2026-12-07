@@ -13,7 +13,7 @@ is the **training seed**, and `N0/N1/N2` (report) = sensor levels `0/P/Q` (code,
 | `checkpoint_sweep/` | the main grid evaluated at 8 checkpoints (seeds 0-3), for the convergence analysis | `scripts/eval_stage2.py --ckpts 8` |
 | `gru_ablation/{none,repeat,shuffle,zero}/` | test-time window ablation of the 8 C2/P2 policies at N1 (+ `ablation_*.txt/png`) | `scripts/gru_ablation.py` |
 | `analysis/` | pooled factorial tests, robustness, equivalence tests, noise budget, learning-curve points | `scripts/pooled_analysis.py` (see below) |
-| `figures/final/` | the figures of the report (`fig_memory_effect`, `fig_range_factors`, `fig_learning`, `fig_forest`) | `scripts/make_report_figures.py` |
+| `figures/final/` | the figures of the report (`fig_stage1`, `fig_memory_effect`, `fig_range_factors`, `fig_mechanism`, `fig_learning`, `fig_forest`) | `scripts/make_report_figures.py` |
 | `figures/seed_level/` | per-seed figures and tables of every group comparison (`c1_vs_c2_*`, `horizon_*`, `factors_*`, `gru_settings`, `reward_*`, `seed_stats.txt`) | `scripts/compare_groups.py`, `scripts/seed_stats.py`, `scripts/plot_noise.py`, `scripts/summarize_results.py` |
 | `inventory/` | which run belongs to which group (`inventory.csv/md`, `groups.md`) | `scripts/summarize_results.py` |
 | `mechanism/` | test-time hold-last-value repair and rollout logs (see its README) | `scripts/hold_last_eval.py`, `scripts/rollout_log.py`, `scripts/rollout_events.py` |
@@ -31,6 +31,8 @@ Neither needs MuJoCo or a GPU (pandas, scipy, matplotlib). The tables in `stage2
 
 | Report | Source |
 |---|---|
+| Pairwise contrasts table (exact p, Holm) | `analysis/key_contrasts.csv`, `analysis/window_ablation_paired.csv` |
+| Fig. Stage-1 validation | `stage1/eval_final/02`, `03a` |
 | Table `main` (grid), Fig. memory effect | `stage2_eval/eval_noise_r`, `figures/final/fig_memory_effect.png` |
 | Table `stats` (key comparisons, Holm) | `figures/seed_level/c1_vs_c2_*.txt`, `seed_stats.txt` |
 | Table `robust`, pooled analysis paragraph | `analysis/factorial_results.csv`, `sensitivity_results.csv`, `checkpoint_sweep_memory.csv`; `figures/final/fig_forest.png` |
@@ -41,7 +43,7 @@ Neither needs MuJoCo or a GPU (pandas, scipy, matplotlib). The tables in `stage2
 | Convergence paragraph | `checkpoint_sweep/`, `analysis/checkpoint_sweep_memory.csv` |
 | Noise budget (variance components, detectable difference) | `analysis/noise_budget.txt` |
 | Fig. learning | `analysis/learning_curve_points.csv` (training reward at 25/50/75/100 %, from the training logs) |
-| Table `hold` | `mechanism/` |
+| Table `hold`, Fig. mechanism | `mechanism/hold_last`, `mechanism/rollout_log` |
 | Table `speed` | measured training speed, `docs/ucloud.md` |
 
 ## Caveats

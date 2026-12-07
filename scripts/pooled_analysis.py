@@ -239,6 +239,56 @@ def noise_budget(main):
     return "\n".join(lines)
 
 
+# ---------------------------------------------------------------- key pairwise contrasts (exact permutation tests on seed means)
+def exact_perm(a, b):
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    x, n, obs = np.concatenate([a, b]), len(a), a.mean() - b.mean()
+    cnt = tot = 0
+    for idx in itertools.combinations(range(len(x)), n):
+        m = np.zeros(len(x), bool)
+        m[list(idx)] = True
+        cnt += abs(x[m].mean() - x[~m].mean()) >= abs(obs) - 1e-9
+        tot += 1
+    return obs, cnt / tot
+
+
+def key_contrasts(main, exp):
+    """Pairwise contrasts of the report with exact permutation p (the training seed is the unit) and Holm within the families below."""
+    c = cells_of(seed_values(main))
+    ge = seed_values(exp)
+    f = lambda t, k: ge[ge.grp == f"{t}_{'mlp' if k == 'C1' else 'gru'}"].v.values
+    fams = []
+    fams.append(("preview, 4 contrasts (C1/C2 x N1/N2)", [(f"Preview, {k}, {l} (P2-P1)", c[l, "P2", k], c[l, "P1", k]) for k in CT for l in ("N1", "N2")]))
+    fams.append(("memory with preview, 3 levels", [(f"Memory with preview, {l} (C2-C1)", c[l, "P2", "C2"], c[l, "P2", "C1"]) for l in LV]))
+    for k in CT:
+        rng_ = [("0.2", "hz1"), ("0.4", "hz2"), ("0.6", "hz3"), ("0.8", "hz4")]
+        grp = [(f"Preview range {r} m, {k} (vs none)", f(t, k), c["N1", "P1", k]) for r, t in rng_] + [(f"Preview range 1.0 m, {k} (vs none)", c["N1", "P2", k], c["N1", "P1", k])]
+        fams.append((f"preview range, {k}, 5 ranges against none", grp))
+    fams.append(("memory under single faults, 3 faults", [(f"Memory, {n} only (C2-C1)", f(t, "C2"), f(t, "C1")) for n, t in (("noise", "fN"), ("delay", "fD"), ("dropout", "fR"))]))
+    fams.append(("loss against clean, C1, 4 conditions", [(f"C1, {n} vs clean", f(t, "C1") if t else c["N2", "P2", "C1"], c["N0", "P2", "C1"]) for n, t in (("noise only", "fN"), ("delay only", "fD"), ("dropout only", "fR"), ("all three (N2)", None))]))
+    rows = []
+    for fam, items in fams:
+        res = [(n, a, b, *exact_perm(a, b)) for n, a, b in items]
+        ph = holm(np.array([r[4] for r in res]))
+        for (n, a, b, o, p), h in zip(res, ph):
+            rows.append((n, f"{len(a)} vs {len(b)}", round(o, 1), round(p, 4), round(float(h), 4), fam))
+    return pd.DataFrame(rows, columns=["contrast", "seeds", "effect", "p_exact", "p_holm", "family"])
+
+
+def window_ablation(results):
+    """Paired exact sign-flip tests of the test-time window ablation (same 8 policies, window none vs repeat / shuffle / zero)."""
+    vals = {m: seed_values(load_tree(os.path.join(results, "gru_ablation", m, "stage2_eval.csv"))).set_index("run").v for m in ("none", "repeat", "shuffle", "zero")}
+    rows = []
+    for m in ("repeat", "shuffle", "zero"):
+        dif = (vals[m] - vals["none"]).values
+        obs = dif.mean()
+        ps = [abs((np.array(sg) * dif).mean()) >= abs(obs) - 1e-9 for sg in itertools.product([1, -1], repeat=len(dif))]
+        rows.append((m, len(dif), round(vals["none"].mean(), 1), round(vals[m].mean(), 1), round(vals[m].std(ddof=1), 1), round(obs, 1), int((dif < 0).sum()), round(float(np.mean(ps)), 4)))
+    out = pd.DataFrame(rows, columns=["window", "n_policies", "mean_none", "mean_mode", "sd_mode", "change", "n_policies_worse", "p_signflip"])
+    out["p_holm"] = np.round(holm(out.p_signflip.values), 4)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--results", default=os.path.join(ROOT, "results"))
@@ -258,6 +308,12 @@ def main():
     print(s1.to_string(index=False), "\n", s2.to_string(index=False))
     s1.to_csv(os.path.join(out, "sensitivity_results.csv"), index=False)
     s2.to_csv(os.path.join(out, "checkpoint_sweep_memory.csv"), index=False)
+    kc = key_contrasts(main_d, exp_d)
+    print(kc.to_string(index=False))
+    kc.to_csv(os.path.join(out, "key_contrasts.csv"), index=False)
+    wa = window_ablation(a.results)
+    print(wa.to_string(index=False))
+    wa.to_csv(os.path.join(out, "window_ablation_paired.csv"), index=False)
     eq = equivalence(main_d, exp_d)
     print(eq.to_string(index=False))
     eq.to_csv(os.path.join(out, "equivalence_results.csv"), index=False)
