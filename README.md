@@ -2,6 +2,8 @@
 
 Research project investigating the trade-off between exteroceptive terrain perception and temporal controller memory for powered ankle prosthesis locomotion in MyoAssist.
 
+**How to run the code and reproduce the report: [`HOW_TO_RUN.md`](HOW_TO_RUN.md).** Results behind the report: [`results/`](results/README.md).
+
 ## Simulation
 
 - MyoAssist / MuJoCo
@@ -38,7 +40,7 @@ How much exteroceptive terrain preview is required for robust prosthetic locomot
 2. **Stage 2** - the human is copied into a new policy and **frozen** (`controllers/freeze.py`); only the prosthesis controller is trained
    (`scripts/train_stage2.py`, `docs/stage2.md`). P1/P2 and C1/C2 therefore differ *only* in the prosthesis controller and what it sees.
    The critic sees the clean terrain preview in both P1 and P2.
-3. Terrain: flat -> mild random heightfield (2-5 cm), no stairs at first; fixed training distribution, fixed held-out evaluation terrains.
+3. Terrain: flat -> random heightfield with a new amplitude of 2-6 cm every episode, no stairs; the held-out evaluation uses fixed terrain maps at 6 cm.
 
 Stage 1 is done once and shared by all four cells (P1C1 ... P2C2); every Stage 2 run starts from its checkpoint
 (`docs/architecture.md`, section "Stage 1 and Stage 2").
