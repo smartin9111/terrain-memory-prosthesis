@@ -11,6 +11,7 @@ All evaluation tables behind the report are in `results/` (index: `results/READM
 python scripts/pooled_analysis.py        # exact permutation tests, Holm, equivalence, noise budget -> results/analysis/*.csv, noise_budget.txt
 python scripts/make_report_figures.py    # -> results/figures/final/*.png (figures of the report)
 python scripts/check_report_numbers.py   # recomputes the numbers quoted in the report; prints how many agree (171 of 171)
+python scripts/make_signal_figure.py     # -> results/figures/final/fig_signals.png (signals of one successful trial, from results/mechanism/rollout_log)
 ```
 
 ### B. Run the simulation code locally (smoke test, one machine)
