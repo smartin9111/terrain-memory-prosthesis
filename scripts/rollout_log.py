@@ -8,7 +8,7 @@
 Every run is evaluated (last checkpoint, random terrain of --amp, held-out terrain seeds, deterministic policy) and, for every control step,
 the following is stored in <out>/<tag>/<run>.csv: episode, t, command (prosthesis torque command, normalised [-1, 1]), n_dropped (number of
 the 40 sensor channels whose sample is missing at this step; an unbiased proxy for the 22 channels the actor reads, because dropout is drawn
-independently per channel), roughness_ahead (max - min of the five preview heights; 0 for P1 runs), fell (1 in the last row of a fallen episode).
+independently per channel), roughness_ahead (max - min of the five preview observation values, which are heights in units of 0.1 m, so 1.0 = 10 cm; 0 for P1 runs), fell (1 in the last row of a fallen episode).
 
 Analysis (<out>/<tag>/analysis.txt and .csv), per controller, descriptive, the training seed is the unit:
   * command_mean_abs, command_mean_abs_change: how large and how jumpy the command is.

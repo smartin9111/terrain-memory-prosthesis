@@ -5,7 +5,7 @@
 
 Why: the raw step-to-step change of the prosthesis command is dominated by a fast oscillation (~0.3 per step on the [-1, 1] scale), which hides
 a slower, purposeful reaction. Here the command is smoothed (moving average, --smooth steps = 0.17 s for 5) and averaged around EVENTS:
-  * terrain event   = a new height difference enters the preview (the range of the five preview heights rises by >= --rise m)
+  * terrain event   = a new height difference enters the preview (the range of the five preview heights rises by >= --rise per step; both in the units of the logged observation, 1 unit = 0.1 m, so the default 0.01 is 1 mm)
   * dropout event   = at least --burst of the 40 sensor channels are missing at the same step
 For every event the smoothed command is taken from -10 to +40 steps, the mean of the 10 steps before the event is subtracted, and the absolute
 deviation is averaged over events. Reported per controller (mean (SD) over training seeds): the deviation in the EARLY window (+0..+15 steps,
@@ -114,7 +114,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("folders", nargs="+")
     ap.add_argument("--smooth", type=int, default=5)
-    ap.add_argument("--rise", type=float, default=0.01, help="terrain event: rise of the preview height range in metres per step")
+    ap.add_argument("--rise", type=float, default=0.01, help="terrain event: rise of the preview height range per step, in units of 0.1 m (the preview observation is normalised by 0.1 m); 0.01 = 1 mm")
     ap.add_argument("--burst", type=int, default=4, help="dropout event: number of missing channels at one step")
     a = ap.parse_args()
     out = []

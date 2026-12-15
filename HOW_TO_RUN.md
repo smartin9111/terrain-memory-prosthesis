@@ -11,7 +11,7 @@ All evaluation tables behind the report are in `results/` (index: `results/READM
 python scripts/pooled_analysis.py        # exact permutation tests, Holm, equivalence, noise budget -> results/analysis/*.csv, noise_budget.txt
 python scripts/make_report_figures.py    # -> results/figures/final/*.png (figures of the report)
 python scripts/check_report_numbers.py   # recomputes the numbers quoted in the report; prints how many agree (171 of 171)
-python scripts/make_signal_figure.py     # -> results/figures/final/fig_signals.png (signals of one successful trial, from results/mechanism/rollout_log)
+python scripts/make_signal_figure.py     # -> results/figures/final/fig_signals.png (time-series figure, from results/mechanism/signal_trial)
 ```
 
 ### B. Run the simulation code locally (smoke test, one machine)
@@ -28,6 +28,8 @@ python scripts/train_stage2.py --stage1-session <...> --cond P2 --controller gru
        --timesteps 10000000 --num-envs 32 --amp-lo 0.02 --amp-hi 0.06     # one real Stage-2 run (C2 + preview), 2-4 h
 python scripts/eval_stage2.py --runs <run dir> --episodes 20 --terrain-seeds 1,2,3 --out eval_stage2   # held-out evaluation
 ```
+
+`scripts/signal_trial.py` records the step-by-step signals of Fig. 7 (ankle angle true and received, command, preview) from final checkpoints; it needs the simulator and the Stage-2 run folders in MyoAssist's `rl_train/results/`.
 
 `--cond P1|P2` selects without / with terrain preview, `--controller mlp|gru` selects C1 / C2 (`docs/controllers.md`).
 
